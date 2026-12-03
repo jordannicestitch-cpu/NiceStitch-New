@@ -71,3 +71,99 @@ export function describeSizes(sizes: SizeBreakdown): string {
     .map((s) => `${s}×${sizes[s]}`)
     .join(", ");
 }
+
+// ---------------------------------------------------------------------------
+// Print area
+//
+// The press tops out at 16" x 21", so artwork is clamped to that. These are
+// also the numbers the mockup uses to scale the preview, so the on-screen
+// proportion matches what actually gets printed.
+// ---------------------------------------------------------------------------
+export const MAX_PRINT_WIDTH_IN = 16;
+export const MAX_PRINT_HEIGHT_IN = 21;
+
+/** Default print width — a common full-front size, comfortably inside the max. */
+export const DEFAULT_PRINT_WIDTH_IN = 11;
+
+export type PrintSize = { readonly widthIn: number; readonly heightIn: number };
+
+export type PrintSizeCheck =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly error: string };
+
+export function checkPrintSize({ widthIn, heightIn }: PrintSize): PrintSizeCheck {
+  if (!Number.isFinite(widthIn) || !Number.isFinite(heightIn)) {
+    return { ok: false, error: "Enter a print width and height in inches." };
+  }
+  if (widthIn <= 0 || heightIn <= 0) {
+    return { ok: false, error: "Print size must be bigger than zero." };
+  }
+  if (widthIn > MAX_PRINT_WIDTH_IN || heightIn > MAX_PRINT_HEIGHT_IN) {
+    return {
+      ok: false,
+      error: `Largest we can print is ${MAX_PRINT_WIDTH_IN}" × ${MAX_PRINT_HEIGHT_IN}". Scale the design down to fit.`,
+    };
+  }
+  return { ok: true };
+}
+
+/**
+ * Fits a width/height inside the press limit while keeping the aspect ratio —
+ * used when an uploaded image is bigger than the press can handle.
+ */
+export function fitWithinPressArea(widthIn: number, heightIn: number): PrintSize {
+  if (widthIn <= 0 || heightIn <= 0) {
+    return { widthIn: DEFAULT_PRINT_WIDTH_IN, heightIn: DEFAULT_PRINT_WIDTH_IN };
+  }
+  const scale = Math.min(
+    MAX_PRINT_WIDTH_IN / widthIn,
+    MAX_PRINT_HEIGHT_IN / heightIn,
+    1,
+  );
+  return {
+    widthIn: round2(widthIn * scale),
+    heightIn: round2(heightIn * scale),
+  };
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/** Artwork files the press can actually use. */
+export const ARTWORK_ACCEPT = ".png,.jpg,.jpeg,.webp";
+
+/** Where the artwork sits inside the printable area, in inches. */
+export type Placement = {
+  readonly xIn: number;
+  readonly yIn: number;
+  readonly widthIn: number;
+  readonly heightIn: number;
+};
+
+/** Keeps a placement fully inside the press area. */
+export function clampPlacement(p: Placement): Placement {
+  const widthIn = Math.min(Math.max(p.widthIn, 0.5), MAX_PRINT_WIDTH_IN);
+  const heightIn = Math.min(Math.max(p.heightIn, 0.5), MAX_PRINT_HEIGHT_IN);
+  return {
+    widthIn: round2(widthIn),
+    heightIn: round2(heightIn),
+    xIn: round2(Math.min(Math.max(p.xIn, 0), MAX_PRINT_WIDTH_IN - widthIn)),
+    yIn: round2(Math.min(Math.max(p.yIn, 0), MAX_PRINT_HEIGHT_IN - heightIn)),
+  };
+}
+
+/** Human-readable placement for the order email. */
+export function describePlacement(p: Placement): string {
+  return `${p.widthIn}" x ${p.heightIn}", positioned ${p.xIn}" from left and ${p.yIn}" from top of the print area`;
+}
+
+/** Garment colours offered in the mockup. */
+export const SHIRT_COLORS = [
+  { value: "#ffffff", label: "White" },
+  { value: "#1c1c1c", label: "Black" },
+  { value: "#9ca3af", label: "Sport grey" },
+  { value: "#1e3a5f", label: "Navy" },
+  { value: "#7f1d1d", label: "Maroon" },
+  { value: "#3f4a35", label: "Military green" },
+] as const;

@@ -939,3 +939,89 @@ ul { padding-left: 1.25em; }
   font-size: .95rem;
 }
 .order-dtg-link a { color: var(--color-brand-deep); font-weight: 700; }
+
+/* ---------- DTG builder: mockup + form ---------- */
+.dtg-builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .dtg-builder { grid-template-columns: 1fr; }
+}
+.dtg-builder__preview { position: sticky; top: 120px; }
+@media (max-width: 900px) {
+  .dtg-builder__preview { position: static; }
+}
+
+.mockup {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.mockup__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none; /* let pointer drag work on touch devices */
+  user-select: none;
+}
+.mockup__empty,
+.mockup__hint {
+  margin: .75rem 0 0;
+  font-size: .85rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.dtg-swatches {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  justify-content: center;
+}
+.dtg-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid var(--color-border);
+  cursor: pointer;
+  padding: 0;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.dtg-swatch:hover { transform: scale(1.08); }
+.dtg-swatch.is-active {
+  border-color: var(--color-brand-deep);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.dtg-grid-toggle {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  justify-content: center;
+  margin-top: .85rem;
+  font-size: .85rem;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.dtg-grid-toggle input { width: auto; }
+
+.dtg-print-size {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem 1.25rem;
+  margin: 0;
+}
+.dtg-print-size legend { font-weight: 700; font-size: .88rem; padding: 0 .4rem; }
+.dtg-print-size__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.dtg-print-size__row label { display: flex; flex-direction: column; gap: .25rem; }
+.dtg-print-size__row span {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
