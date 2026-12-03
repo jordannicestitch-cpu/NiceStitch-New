@@ -16,13 +16,12 @@ export type Money = number; // always integer cents
 /** Everything on the site is priced in USD. */
 export const CURRENCY = "usd";
 
-// ---------------------------------------------------------------------------
-// ⚠ NEEDS CONFIRMATION FROM THE SHOP
-// The price sheet says "Minimums apply" for screen printing but never states
-// the number. 24 matches the shop's own 1–24 / 25+ tier break elsewhere on the
-// sheet, so it is used as the default. Change this one constant if it's wrong.
-// ---------------------------------------------------------------------------
-export const SCREEN_PRINT_MIN_QTY = 24;
+/**
+ * Screen printing minimum, confirmed by the shop. The price sheet only says
+ * "Minimums apply" — this is the number behind that line. Note it is not the
+ * same as the 25+ bulk tier break, which applies to the other services.
+ */
+export const SCREEN_PRINT_MIN_QTY = 12;
 
 /** DTF gang sheets are billed per inch of height; 5+ yards earns the lower rate. */
 const DTF_TRANSFER_BULK_THRESHOLD_INCHES = 5 * 36; // 5 yards

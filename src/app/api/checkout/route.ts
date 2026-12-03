@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { formatMoney, priceSelection, type Selection } from "@/lib/catalog";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
 import { siteConfig } from "@/lib/site-config";
+import {
+  GARMENT_SIZES,
+  checkSizes,
+  describeSizes,
+  type SizeBreakdown,
+} from "@/lib/dtg";
 
 type Body = {
   productId?: unknown;
@@ -9,7 +15,26 @@ type Body = {
   option?: unknown;
   addOns?: unknown;
   notes?: unknown;
+  /** Per-size counts, only sent by the DTG page. */
+  sizes?: unknown;
 };
+
+/** Keeps only known sizes with sane numbers — anything else is dropped. */
+function readSizes(value: unknown): SizeBreakdown | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const input = value as Record<string, unknown>;
+  const sizes: SizeBreakdown = {};
+  let sawAny = false;
+  for (const size of GARMENT_SIZES) {
+    const raw = input[size];
+    if (raw === undefined || raw === "" || raw === null) continue;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return null;
+    sizes[size] = n;
+    sawAny = true;
+  }
+  return sawAny ? sizes : null;
+}
 
 function badRequest(error: string) {
   return NextResponse.json({ error }, { status: 400 });
@@ -42,6 +67,14 @@ export async function POST(request: Request) {
   const priced = priceSelection(selection);
   if (!priced.ok) return badRequest(priced.error);
 
+  // A size breakdown has to agree with the quantity being charged, or the shop
+  // gets told to print a different number of shirts than the customer paid for.
+  const sizes = readSizes(body.sizes);
+  if (sizes) {
+    const check = checkSizes(sizes, selection.quantity);
+    if (!check.ok) return badRequest(check.error);
+  }
+
   const notes = typeof body.notes === "string" ? body.notes.slice(0, 500) : "";
 
   const origin =
@@ -73,6 +106,7 @@ export async function POST(request: Request) {
         option: selection.option ?? "",
         addOns: (selection.addOns ?? []).join(",") || "none",
         notes,
+        sizes: sizes ? describeSizes(sizes) : "",
         computedTotal: formatMoney(priced.total),
       },
     });

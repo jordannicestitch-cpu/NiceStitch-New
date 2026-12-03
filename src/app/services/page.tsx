@@ -84,8 +84,8 @@ const services: readonly ServiceDetail[] = [
     title: "DTG Printing",
     isQuoted: false,
     price: (
-      <Link href="/pricing#price-dtg">
-        From $15 per piece at 25+ · $25 for 1–24 →
+      <Link href="/order/dtg">
+        From $15 per piece at 25+ · $25 for 1–24 — order online →
       </Link>
     ),
     body: "Direct-to-garment printing for full-color designs, photo prints, and small or one-off runs — no screen setup, no minimums.",

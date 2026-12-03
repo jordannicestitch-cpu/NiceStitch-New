@@ -87,6 +87,7 @@ export async function POST(request: Request) {
     row("Service", meta.productId ?? ""),
     row("Option", meta.option ?? ""),
     row("Quantity", meta.quantity ?? ""),
+    row("Sizes", meta.sizes ?? ""),
     row("Add-ons", meta.addOns && meta.addOns !== "none" ? meta.addOns : ""),
     row("Customer email", session.customer_details?.email ?? ""),
     row("Customer phone", session.customer_details?.phone ?? ""),

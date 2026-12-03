@@ -19,6 +19,9 @@ export default function PricingPage() {
         <div className="price-grid">
           <section className="price-card" id="price-dtg">
             <h2>DTG Printing</h2>
+            <p className="price-card__order">
+              <Link href="/order/dtg">Order DTG online →</Link>
+            </p>
             <p className="price-card__note">Direct to garment. Full color, no setup fees. Front print, any size.</p>
             <table className="price-table">
               <thead>

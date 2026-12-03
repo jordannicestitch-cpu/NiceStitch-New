@@ -53,6 +53,13 @@ export default function OrderPage({ searchParams }: { searchParams: SearchParams
           </p>
         ) : null}
 
+        <p className="order-dtg-link">
+          Ordering <strong>DTG</strong>?{" "}
+          <Link href="/order/dtg">
+            Use the DTG page — size breakdown, turnaround and print location →
+          </Link>
+        </p>
+
         <Suspense fallback={null}>
           <CancelledNotice searchParams={searchParams} />
         </Suspense>
