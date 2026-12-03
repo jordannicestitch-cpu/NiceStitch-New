@@ -4,35 +4,32 @@ import { useCallback, useRef, useState } from "react";
 import {
   MAX_PRINT_HEIGHT_IN,
   MAX_PRINT_WIDTH_IN,
+  shirtSrc,
   type Placement,
 } from "@/lib/dtg";
 
-// Drawn as SVG rather than a photo so the printable area is geometrically
-// exact: the rectangle below really is MAX_PRINT_WIDTH_IN x MAX_PRINT_HEIGHT_IN,
-// so an inch on screen is an inch on the press. It also recolours instantly
-// when the customer picks a different garment colour.
-
-const VIEW_W = 800;
-const VIEW_H = 900;
-
-// Print area, centred on the chest. Its aspect matches 16:21 so inches map
-// evenly on both axes.
-const AREA_X = 250;
-const AREA_Y = 240;
-const AREA_W = 300;
-const AREA_H = 394;
+// The garment photos are 1400x1400 flat-lays of the same pose, so one set of
+// print-area coordinates works for both.
+//
+// Measured off the photo: the shirt body is 749px wide at the hem. Taking that
+// as a 22" body gives ~34px per inch, so the 16" x 21" press area is 545 x 714
+// px, centred on the body and starting below the collar. The resulting aspect
+// (0.763) matches 16:21 (0.762), so an inch across equals an inch down and the
+// grid squares really are square.
+const VIEW = 1400;
+const AREA_X = 431;
+const AREA_Y = 415;
+const AREA_W = 545;
+const AREA_H = 714;
 
 const PX_PER_INCH_X = AREA_W / MAX_PRINT_WIDTH_IN;
 const PX_PER_INCH_Y = AREA_H / MAX_PRINT_HEIGHT_IN;
-
-const TEE_PATH =
-  "M250 92 C262 150, 330 178, 400 178 C470 178, 538 150, 550 92 L628 118 L742 214 L690 352 L612 322 L612 846 L188 846 L188 322 L110 352 L58 214 L172 118 Z";
 
 type Props = {
   artworkUrl: string | null;
   placement: Placement;
   onPlacementChange: (next: Placement) => void;
-  shirtColor: string;
+  shirt: string;
   showGrid: boolean;
 };
 
@@ -44,24 +41,24 @@ export function ShirtMockup({
   artworkUrl,
   placement,
   onPlacementChange,
-  shirtColor,
+  shirt,
   showGrid,
 }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragRef = useRef<Drag | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  /** Screen pixels → SVG units, so dragging tracks the cursor at any scale. */
+  /** Screen pixels → SVG units, so dragging tracks the cursor at any size. */
   const toSvgScale = useCallback(() => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return 1;
-    return VIEW_W / rect.width;
+    return VIEW / rect.width;
   }, []);
 
-  const clamp = (value: number, min: number, max: number) =>
-    Math.min(Math.max(value, min), max);
+  const clamp = (v: number, min: number, max: number) =>
+    Math.min(Math.max(v, min), max);
 
-  function handlePointerDown(event: React.PointerEvent, mode: Drag["mode"]) {
+  function onPointerDown(event: React.PointerEvent, mode: Drag["mode"]) {
     if (!artworkUrl) return;
     event.preventDefault();
     event.stopPropagation();
@@ -84,7 +81,7 @@ export function ShirtMockup({
     setDragging(true);
   }
 
-  function handlePointerMove(event: React.PointerEvent) {
+  function onPointerMove(event: React.PointerEvent) {
     const drag = dragRef.current;
     if (!drag) return;
     const scale = toSvgScale();
@@ -104,7 +101,6 @@ export function ShirtMockup({
       return;
     }
 
-    // Resize from the corner, keeping the artwork's aspect ratio.
     const dxIn = ((event.clientX - drag.startX) * scale) / PX_PER_INCH_X;
     const aspect = drag.origH / drag.origW;
     let widthIn = clamp(drag.origW + dxIn, 1, MAX_PRINT_WIDTH_IN - placement.xIn);
@@ -134,15 +130,15 @@ export function ShirtMockup({
     <div className="mockup">
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        viewBox={`0 0 ${VIEW} ${VIEW}`}
         className="mockup__svg"
         role="img"
         aria-label={
           artworkUrl
             ? "Preview of your artwork positioned on the shirt"
-            : "Blank shirt preview — upload artwork to see it here"
+            : "Blank shirt — upload artwork to see it here"
         }
-        onPointerMove={handlePointerMove}
+        onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerLeave={endDrag}
       >
@@ -159,29 +155,22 @@ export function ShirtMockup({
             <path
               d={`M ${PX_PER_INCH_X} 0 L 0 0 0 ${PX_PER_INCH_Y}`}
               fill="none"
-              stroke="rgba(13,13,13,.22)"
+              stroke="rgba(90,90,90,.35)"
               strokeWidth="1"
             />
           </pattern>
         </defs>
 
-        {/* Garment */}
-        <path
-          d={TEE_PATH}
-          fill={shirtColor}
-          stroke="rgba(13,13,13,.28)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-        {/* Collar */}
-        <path
-          d="M250 92 C262 150, 330 178, 400 178 C470 178, 538 150, 550 92"
-          fill="none"
-          stroke="rgba(13,13,13,.28)"
-          strokeWidth="6"
+        {/* Garment photo */}
+        <image
+          href={shirtSrc(shirt)}
+          x={0}
+          y={0}
+          width={VIEW}
+          height={VIEW}
+          preserveAspectRatio="xMidYMid slice"
         />
 
-        {/* Printable area */}
         {showGrid ? (
           <rect
             x={AREA_X}
@@ -197,12 +186,11 @@ export function ShirtMockup({
           width={AREA_W}
           height={AREA_H}
           fill="none"
-          stroke="rgba(15,123,163,.55)"
-          strokeDasharray="6 5"
-          strokeWidth="2"
+          stroke="rgba(15,123,163,.6)"
+          strokeDasharray="10 8"
+          strokeWidth="3"
         />
 
-        {/* Artwork */}
         {artworkUrl ? (
           <g clipPath="url(#printArea)">
             <image
@@ -213,14 +201,13 @@ export function ShirtMockup({
               height={artH}
               preserveAspectRatio="none"
               style={{ cursor: dragging ? "grabbing" : "grab" }}
-              onPointerDown={(e) => handlePointerDown(e, "move")}
+              onPointerDown={(e) => onPointerDown(e, "move")}
             />
           </g>
         ) : null}
 
-        {/* Selection box + handles, mirroring a design tool */}
         {artworkUrl ? (
-          <g className="mockup__handles">
+          <g>
             <rect
               x={artX}
               y={artY}
@@ -228,7 +215,7 @@ export function ShirtMockup({
               height={artH}
               fill="none"
               stroke="#0f7ba3"
-              strokeWidth="2"
+              strokeWidth="3"
               pointerEvents="none"
             />
             {[
@@ -240,39 +227,32 @@ export function ShirtMockup({
                 key={i}
                 cx={cx}
                 cy={cy}
-                r="8"
+                r="12"
                 fill="#fff"
                 stroke="#0f7ba3"
-                strokeWidth="3"
+                strokeWidth="4"
                 pointerEvents="none"
               />
             ))}
-            {/* Bottom-right is the live resize grip */}
             <circle
               cx={artX + artW}
               cy={artY + artH}
-              r="11"
+              r="16"
               fill="#0f7ba3"
               stroke="#fff"
-              strokeWidth="3"
+              strokeWidth="4"
               style={{ cursor: "nwse-resize" }}
-              onPointerDown={(e) => handlePointerDown(e, "resize")}
+              onPointerDown={(e) => onPointerDown(e, "resize")}
             />
           </g>
         ) : null}
       </svg>
 
-      {!artworkUrl ? (
-        <p className="mockup__empty">
-          Upload artwork to see it on the shirt. The dashed box is the
-          printable area — {MAX_PRINT_WIDTH_IN}&quot; × {MAX_PRINT_HEIGHT_IN}
-          &quot; at most.
-        </p>
-      ) : (
-        <p className="mockup__hint">
-          Drag the artwork to move it. Drag the blue corner to resize.
-        </p>
-      )}
+      <p className={artworkUrl ? "mockup__hint" : "mockup__empty"}>
+        {artworkUrl
+          ? "Drag the artwork to move it. Drag the blue corner to resize."
+          : `Pick a shirt, then upload artwork. The dashed box is the printable area — ${MAX_PRINT_WIDTH_IN}" × ${MAX_PRINT_HEIGHT_IN}" at most.`}
+      </p>
     </div>
   );
 }

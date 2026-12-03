@@ -158,12 +158,25 @@ export function describePlacement(p: Placement): string {
   return `${p.widthIn}" x ${p.heightIn}", positioned ${p.xIn}" from left and ${p.yIn}" from top of the print area`;
 }
 
-/** Garment colours offered in the mockup. */
-export const SHIRT_COLORS = [
-  { value: "#ffffff", label: "White" },
-  { value: "#1c1c1c", label: "Black" },
-  { value: "#9ca3af", label: "Sport grey" },
-  { value: "#1e3a5f", label: "Navy" },
-  { value: "#7f1d1d", label: "Maroon" },
-  { value: "#3f4a35", label: "Military green" },
+/**
+ * Garment photos used by the mockup. Both are the same flat-lay pose, so the
+ * print-area geometry in ShirtMockup is valid for either.
+ */
+export const SHIRT_OPTIONS = [
+  { value: "white", label: "White", src: "/assets/img/mockups/tee-white.jpg" },
+  { value: "black", label: "Black", src: "/assets/img/mockups/tee-black.jpg" },
 ] as const;
+
+export type ShirtOption = (typeof SHIRT_OPTIONS)[number]["value"];
+
+export function shirtSrc(value: string): string {
+  return (
+    SHIRT_OPTIONS.find((o) => o.value === value)?.src ?? SHIRT_OPTIONS[0].src
+  );
+}
+
+export function shirtLabel(value: string): string {
+  return (
+    SHIRT_OPTIONS.find((o) => o.value === value)?.label ?? value
+  );
+}

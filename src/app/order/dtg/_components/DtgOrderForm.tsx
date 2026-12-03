@@ -12,7 +12,8 @@ import {
   MAX_PRINT_HEIGHT_IN,
   MAX_PRINT_WIDTH_IN,
   PLACEMENT_NEEDS_QUOTE,
-  SHIRT_COLORS,
+  SHIRT_OPTIONS,
+  shirtLabel,
   checkSizes,
   clampPlacement,
   describePlacement,
@@ -52,7 +53,7 @@ export function DtgOrderForm() {
 
   const [artworkFile, setArtworkFile] = useState<File | null>(null);
   const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
-  const [shirtColor, setShirtColor] = useState<string>(SHIRT_COLORS[0].value);
+  const [shirt, setShirt] = useState<string>(SHIRT_OPTIONS[0].value);
   const [showGrid, setShowGrid] = useState(true);
   const [placement, setPlacement] = useState<Placement>({
     xIn: (MAX_PRINT_WIDTH_IN - DEFAULT_PRINT_WIDTH_IN) / 2,
@@ -157,8 +158,7 @@ export function DtgOrderForm() {
     if (!sizeCheck.ok) return setError(sizeCheck.error);
     if (!preview.ok) return setError(preview.error);
 
-    const colorLabel =
-      SHIRT_COLORS.find((c) => c.value === shirtColor)?.label ?? shirtColor;
+    const colorLabel = shirtLabel(shirt);
 
     const detail = [
       `Garment: ${GARMENT_CHOICES.find((g) => g.value === garment)?.label}`,
@@ -226,27 +226,32 @@ export function DtgOrderForm() {
   return (
     <div className="dtg-builder">
       <div className="dtg-builder__preview">
+        <div className="dtg-pick" role="group" aria-label="Choose your shirt">
+          <span className="dtg-pick__label">1. Choose your shirt</span>
+          <div className="dtg-pick__options">
+            {SHIRT_OPTIONS.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                className={`dtg-pick__option${shirt === o.value ? " is-active" : ""}`}
+                aria-pressed={shirt === o.value}
+                onClick={() => setShirt(o.value)}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={o.src} alt="" width={72} height={72} />
+                <span>{o.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <ShirtMockup
           artworkUrl={artworkUrl}
           placement={placement}
           onPlacementChange={setPlacement}
-          shirtColor={shirtColor}
+          shirt={shirt}
           showGrid={showGrid}
         />
-
-        <div className="dtg-swatches" role="group" aria-label="Shirt colour">
-          {SHIRT_COLORS.map((c) => (
-            <button
-              key={c.value}
-              type="button"
-              className={`dtg-swatch${shirtColor === c.value ? " is-active" : ""}`}
-              style={{ background: c.value }}
-              aria-label={c.label}
-              aria-pressed={shirtColor === c.value}
-              onClick={() => setShirtColor(c.value)}
-            />
-          ))}
-        </div>
 
         <label className="dtg-grid-toggle">
           <input
@@ -260,7 +265,7 @@ export function DtgOrderForm() {
 
       <form className="quote-form dtg-builder__form" onSubmit={handleSubmit}>
         <div className="quote-form__row">
-          <label htmlFor="DtgArtwork">Upload your artwork</label>
+          <label htmlFor="DtgArtwork">2. Upload your artwork</label>
           <input
             id="DtgArtwork"
             type="file"
