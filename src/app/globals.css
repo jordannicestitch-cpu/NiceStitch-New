@@ -1038,3 +1038,21 @@ ul { padding-left: 1.25em; }
   text-transform: uppercase;
   color: var(--color-muted);
 }
+
+.dtg-side-tabs { display: flex; gap: .5rem; margin-bottom: .75rem; }
+.dtg-side-tab {
+  flex: 1;
+  padding: .55em 1em;
+  font: inherit;
+  font-weight: 700;
+  font-size: .88rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.dtg-side-tab.is-active {
+  background: var(--color-deep);
+  border-color: var(--color-deep);
+  color: #fff;
+}

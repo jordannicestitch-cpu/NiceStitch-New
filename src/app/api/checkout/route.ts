@@ -17,6 +17,8 @@ type Body = {
   notes?: unknown;
   /** Per-size counts, only sent by the DTG page. */
   sizes?: unknown;
+  /** 1 or 2 print locations, only sent by the DTG page. */
+  printsPerPiece?: unknown;
 };
 
 /** Keeps only known sizes with sane numbers — anything else is dropped. */
@@ -62,6 +64,8 @@ export async function POST(request: Request) {
     quantity: Number(body.quantity),
     option: body.option === undefined ? undefined : String(body.option),
     addOns: Array.isArray(body.addOns) ? body.addOns.map(String) : [],
+    printsPerPiece:
+      body.printsPerPiece === undefined ? undefined : Number(body.printsPerPiece),
   };
 
   const priced = priceSelection(selection);
@@ -105,6 +109,7 @@ export async function POST(request: Request) {
         quantity: String(selection.quantity),
         option: selection.option ?? "",
         addOns: (selection.addOns ?? []).join(",") || "none",
+        printLocations: String(selection.printsPerPiece ?? 1),
         notes,
         sizes: sizes ? describeSizes(sizes) : "",
         computedTotal: formatMoney(priced.total),

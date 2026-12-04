@@ -227,6 +227,12 @@ export type Selection = {
   readonly quantity: number;
   readonly option?: string;
   readonly addOns?: readonly string[];
+  /**
+   * Prints per garment. A front-and-back DTG job is two prints, so the
+   * per-piece rate applies twice. Defaults to 1; only per_piece products
+   * use it.
+   */
+  readonly printsPerPiece?: number;
 };
 
 /**
@@ -268,13 +274,19 @@ export function priceSelection(selection: Selection): PriceResult {
     if (!rate || !choice) {
       return { ok: false, error: `Choose a ${product.option.label.toLowerCase()}.` };
     }
+    const prints = normalisePrints(selection.printsPerPiece);
+    if (prints === null) return { ok: false, error: "Invalid number of prints." };
+
     const useBulk = rate.bulk !== null && qty >= BULK_TIER_MIN_QTY;
-    const unitAmount = useBulk ? (rate.bulk as Money) : rate.standard;
+    const baseRate = useBulk ? (rate.bulk as Money) : rate.standard;
+    // Each print location is charged as a print, so a front-and-back job
+    // costs twice the per-piece rate.
+    const unitAmount = baseRate * prints;
+    const tier = useBulk ? ` at the ${BULK_TIER_MIN_QTY}+ rate` : "";
+    const sides = prints > 1 ? `, ${prints} print locations` : "";
     lines.push({
       name: `${product.name} — ${choice.label}`,
-      description: useBulk
-        ? `${qty} pieces at the ${BULK_TIER_MIN_QTY}+ rate`
-        : `${qty} piece${qty === 1 ? "" : "s"}`,
+      description: `${qty} piece${qty === 1 ? "" : "s"}${tier}${sides}`,
       unitAmount,
       quantity: qty,
       subtotal: unitAmount * qty,
@@ -319,6 +331,14 @@ export function priceSelection(selection: Selection): PriceResult {
 
   const total = lines.reduce((sum, line) => sum + line.subtotal, 0);
   return { ok: true, lines, total };
+}
+
+/** Prints per garment: 1 or 2 locations. */
+function normalisePrints(value: unknown): number | null {
+  if (value === undefined) return 1;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1 || n > 2) return null;
+  return n;
 }
 
 /** Whole number, at or above `min`, and small enough to be a real order. */

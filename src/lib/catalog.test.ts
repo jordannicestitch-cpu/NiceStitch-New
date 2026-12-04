@@ -135,3 +135,34 @@ describe("input is not trusted", () => {
     }
   });
 });
+
+describe("front-and-back charges two prints per garment", () => {
+  it("doubles the per-piece rate for two locations", () => {
+    expect(
+      total({ productId: "dtg", quantity: 10, option: "next_day", printsPerPiece: 2 }),
+    ).toBe(10 * 2500 * 2);
+  });
+
+  it("doubles the bulk rate too", () => {
+    expect(
+      total({ productId: "dtg", quantity: 25, option: "next_day", printsPerPiece: 2 }),
+    ).toBe(25 * 1500 * 2);
+  });
+
+  it("defaults to a single print when not specified", () => {
+    expect(total({ productId: "dtg", quantity: 10, option: "next_day" })).toBe(10 * 2500);
+  });
+
+  it("rejects an implausible number of prints", () => {
+    for (const prints of [0, -1, 3, 99, 1.5]) {
+      expect(
+        priceSelection({
+          productId: "dtg",
+          quantity: 10,
+          option: "next_day",
+          printsPerPiece: prints,
+        }).ok,
+      ).toBe(false);
+    }
+  });
+});

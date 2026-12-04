@@ -81,7 +81,7 @@ export function OrderForm() {
         setSubmitting(false);
         return;
       }
-      window.location.href = data.url;
+      window.location.assign(data.url);
     } catch {
       setError("Could not reach the payment service. Please try again.");
       setSubmitting(false);

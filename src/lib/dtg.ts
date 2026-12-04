@@ -19,17 +19,43 @@ export type GarmentSize = (typeof GARMENT_SIZES)[number];
 
 export type SizeBreakdown = Partial<Record<GarmentSize, number>>;
 
-export const DTG_PLACEMENTS = [
-  { value: "front", label: "Front" },
-  { value: "back", label: "Back" },
-  { value: "front_back", label: "Front and back" },
+/**
+ * Print locations, and how many prints each one is.
+ *
+ * ⚠ CONFIRM: the price sheet lists one rate for "Front print, any size" and no
+ * separate back-print rate. A front-and-back job is two prints per garment, so
+ * it is charged as two — i.e. twice the per-piece rate. If the shop prices a
+ * second location differently, change `prints` below (or add an explicit rate).
+ */
+export const DTG_PRINT_LOCATIONS = [
+  { value: "front", label: "Front only", prints: 1, sides: ["front"] },
+  { value: "back", label: "Back only", prints: 1, sides: ["back"] },
+  {
+    value: "front_back",
+    label: "Front and back",
+    prints: 2,
+    sides: ["front", "back"],
+  },
 ] as const;
 
-/**
- * The sheet prices DTG as "Front print, any size" with no back-print rate, so
- * a second location is not something we can price automatically.
- */
-export const PLACEMENT_NEEDS_QUOTE = new Set<string>(["back", "front_back"]);
+export type PrintLocation = (typeof DTG_PRINT_LOCATIONS)[number]["value"];
+export type PrintSide = "front" | "back";
+
+export function printLocation(value: string) {
+  return (
+    DTG_PRINT_LOCATIONS.find((l) => l.value === value) ?? DTG_PRINT_LOCATIONS[0]
+  );
+}
+
+/** Which artwork slots to show for a location — one per side printed. */
+export function sidesFor(value: string): readonly PrintSide[] {
+  return printLocation(value).sides as readonly PrintSide[];
+}
+
+/** How many prints per garment, used to multiply the per-piece rate. */
+export function printsFor(value: string): number {
+  return printLocation(value).prints;
+}
 
 export function sizeTotal(sizes: SizeBreakdown): number {
   return GARMENT_SIZES.reduce((sum, size) => sum + (sizes[size] ?? 0), 0);

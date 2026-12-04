@@ -7,93 +7,114 @@ import { ShirtMockup } from "./ShirtMockup";
 import {
   ARTWORK_ACCEPT,
   DEFAULT_PRINT_WIDTH_IN,
-  DTG_PLACEMENTS,
+  DTG_PRINT_LOCATIONS,
   GARMENT_SIZES,
   MAX_PRINT_HEIGHT_IN,
   MAX_PRINT_WIDTH_IN,
-  PLACEMENT_NEEDS_QUOTE,
   SHIRT_OPTIONS,
-  shirtLabel,
   checkSizes,
   clampPlacement,
   describePlacement,
   fitWithinPressArea,
+  printLocation,
+  printsFor,
+  shirtLabel,
+  sidesFor,
   sizeTotal,
   type GarmentSize,
   type Placement,
+  type PrintSide,
   type SizeBreakdown,
 } from "@/lib/dtg";
 
-// Vercel rejects request bodies over 4.5MB before the handler runs, so artwork
-// is capped just under that — same limit the quote form uses.
-const MAX_ARTWORK_BYTES = 4 * 1024 * 1024;
-
-// Three options here have no price on the shop's sheet — supplying blanks, a
-// non-front print, and pack-and-ship. Choosing one switches the form to the
-// quote route rather than charging a number we invented.
-const GARMENT_CHOICES = [
-  { value: "own", label: "I'll provide the garments", quote: false },
-  { value: "blanks", label: "I need you to supply blanks", quote: true },
-] as const;
+// Vercel rejects request bodies over 4.5MB before the handler runs. With two
+// artwork files possible, each is capped so the pair still fits.
+const MAX_ARTWORK_BYTES = 2 * 1024 * 1024;
 
 const FULFILMENT_CHOICES = [
   { value: "pickup", label: "Local pickup — 1301 S Main St", quote: false },
   { value: "ship", label: "Pack and ship to me", quote: true },
 ] as const;
 
+const DEFAULT_PLACEMENT: Placement = {
+  xIn: (MAX_PRINT_WIDTH_IN - DEFAULT_PRINT_WIDTH_IN) / 2,
+  yIn: 2,
+  widthIn: DEFAULT_PRINT_WIDTH_IN,
+  heightIn: DEFAULT_PRINT_WIDTH_IN,
+};
+
+type SideArt = {
+  file: File | null;
+  url: string | null;
+  placement: Placement;
+};
+
+const emptySide = (): SideArt => ({
+  file: null,
+  url: null,
+  placement: { ...DEFAULT_PLACEMENT },
+});
+
 export function DtgOrderForm() {
   const [turnaround, setTurnaround] = useState("next_day");
-  const [garment, setGarment] = useState<string>("own");
-  const [printLocation, setPrintLocation] = useState<string>("front");
+  const [location, setLocation] = useState<string>("front");
   const [fulfilment, setFulfilment] = useState<string>("pickup");
   const [sizes, setSizes] = useState<SizeBreakdown>({ M: 1 });
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const [artworkFile, setArtworkFile] = useState<File | null>(null);
-  const [artworkUrl, setArtworkUrl] = useState<string | null>(null);
   const [shirt, setShirt] = useState<string>(SHIRT_OPTIONS[0].value);
   const [showGrid, setShowGrid] = useState(true);
-  const [placement, setPlacement] = useState<Placement>({
-    xIn: (MAX_PRINT_WIDTH_IN - DEFAULT_PRINT_WIDTH_IN) / 2,
-    yIn: 2,
-    widthIn: DEFAULT_PRINT_WIDTH_IN,
-    heightIn: DEFAULT_PRINT_WIDTH_IN,
+  const [editingSide, setEditingSide] = useState<PrintSide>("front");
+  const [art, setArt] = useState<Record<PrintSide, SideArt>>({
+    front: emptySide(),
+    back: emptySide(),
   });
-  const objectUrlRef = useRef<string | null>(null);
 
+  const urlsRef = useRef<string[]>([]);
   useEffect(
     () => () => {
-      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+      urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
     },
     [],
   );
 
-  function handleArtwork(file: File | null) {
+  const sides = sidesFor(location);
+  const prints = printsFor(location);
+  // Derive rather than sync in an effect: if the chosen location stops
+  // including the side being edited, fall back to the first side it does.
+  const activeSide: PrintSide = sides.includes(editingSide)
+    ? editingSide
+    : (sides[0] ?? "front");
+
+  function handleArtwork(side: PrintSide, file: File | null) {
     setError("");
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = null;
-    }
-    if (!file) {
-      setArtworkFile(null);
-      setArtworkUrl(null);
-      return;
-    }
+    setArt((current) => {
+      const prev = current[side];
+      if (prev.url) {
+        URL.revokeObjectURL(prev.url);
+        urlsRef.current = urlsRef.current.filter((u) => u !== prev.url);
+      }
+      if (!file) return { ...current, [side]: emptySide() };
+      return current;
+    });
+
+    if (!file) return;
     if (file.size > MAX_ARTWORK_BYTES) {
-      setArtworkFile(null);
-      setArtworkUrl(null);
-      setError("That file is over 4MB. Please upload a smaller version.");
+      setError(
+        `"${file.name}" is over 2MB. Please upload a smaller version — with two files the total has to stay under the upload limit.`,
+      );
       return;
     }
 
     const url = URL.createObjectURL(file);
-    objectUrlRef.current = url;
-    setArtworkFile(file);
-    setArtworkUrl(url);
+    urlsRef.current.push(url);
+    setArt((current) => ({
+      ...current,
+      [side]: { file, url, placement: { ...current[side].placement } },
+    }));
 
-    // Size the preview from the image's own proportions, fitted to the press.
     const img = new window.Image();
     img.onload = () => {
       const aspect = img.naturalHeight / img.naturalWidth || 1;
@@ -101,44 +122,58 @@ export function DtgOrderForm() {
         DEFAULT_PRINT_WIDTH_IN,
         DEFAULT_PRINT_WIDTH_IN * aspect,
       );
-      setPlacement((current) =>
-        clampPlacement({
-          ...current,
-          widthIn: fitted.widthIn,
-          heightIn: fitted.heightIn,
-          xIn: (MAX_PRINT_WIDTH_IN - fitted.widthIn) / 2,
-        }),
-      );
+      setArt((current) => ({
+        ...current,
+        [side]: {
+          ...current[side],
+          placement: clampPlacement({
+            ...current[side].placement,
+            widthIn: fitted.widthIn,
+            heightIn: fitted.heightIn,
+            xIn: (MAX_PRINT_WIDTH_IN - fitted.widthIn) / 2,
+          }),
+        },
+      }));
     };
     img.src = url;
+    setEditingSide(side);
+  }
+
+  function setPlacementFor(side: PrintSide, next: Placement) {
+    setArt((current) => ({
+      ...current,
+      [side]: { ...current[side], placement: next },
+    }));
   }
 
   function setPrintDimension(axis: "widthIn" | "heightIn", value: string) {
     const n = Number(value);
     if (!Number.isFinite(n)) return;
-    setPlacement((current) => clampPlacement({ ...current, [axis]: n }));
+    setPlacementFor(
+      activeSide,
+      clampPlacement({ ...art[activeSide].placement, [axis]: n }),
+    );
   }
 
   const quantity = sizeTotal(sizes);
-
-  const quoteReasons: string[] = [];
-  if (GARMENT_CHOICES.find((g) => g.value === garment)?.quote) {
-    quoteReasons.push("supplying blanks");
-  }
-  if (PLACEMENT_NEEDS_QUOTE.has(printLocation)) {
-    quoteReasons.push("printing anywhere other than the front");
-  }
-  if (FULFILMENT_CHOICES.find((f) => f.value === fulfilment)?.quote) {
-    quoteReasons.push("packing and shipping");
-  }
-  const needsQuote = quoteReasons.length > 0;
+  const needsQuote =
+    FULFILMENT_CHOICES.find((f) => f.value === fulfilment)?.quote ?? false;
 
   const preview = useMemo(
-    () => priceSelection({ productId: "dtg", quantity, option: turnaround }),
-    [quantity, turnaround],
+    () =>
+      priceSelection({
+        productId: "dtg",
+        quantity,
+        option: turnaround,
+        printsPerPiece: prints,
+      }),
+    [quantity, turnaround, prints],
   );
 
   const sizeCheck = checkSizes(sizes, quantity);
+
+  // Every side being printed needs its own file.
+  const missingArtwork = sides.filter((s) => !art[s].file);
 
   function setSize(size: GarmentSize, value: string) {
     setSizes((current) => {
@@ -154,18 +189,19 @@ export function DtgOrderForm() {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
-
     if (!sizeCheck.ok) return setError(sizeCheck.error);
     if (!preview.ok) return setError(preview.error);
 
-    const colorLabel = shirtLabel(shirt);
-
     const detail = [
-      `Garment: ${GARMENT_CHOICES.find((g) => g.value === garment)?.label}`,
-      `Shirt colour: ${colorLabel}`,
-      `Print location: ${DTG_PLACEMENTS.find((p) => p.value === printLocation)?.label}`,
-      `Artwork: ${artworkFile ? artworkFile.name : "to follow"}`,
-      `Print size: ${describePlacement(placement)}`,
+      `Garment: supplied by customer`,
+      `Shirt shown in mockup: ${shirtLabel(shirt)}`,
+      `Print location: ${printLocation(location).label}`,
+      ...sides.map(
+        (s) =>
+          `${s === "front" ? "Front" : "Back"} artwork: ${
+            art[s].file?.name ?? "missing"
+          } — ${describePlacement(art[s].placement)}`,
+      ),
       `Fulfilment: ${FULFILMENT_CHOICES.find((f) => f.value === fulfilment)?.label}`,
       notes,
     ]
@@ -174,26 +210,24 @@ export function DtgOrderForm() {
 
     setSubmitting(true);
     try {
-      // Artwork goes first so the shop has the file even if checkout is
-      // abandoned. It is labelled as awaiting payment until the webhook
-      // confirms, and both emails carry the same reference.
-      if (artworkFile) {
-        const artwork = new FormData();
-        artwork.append("artwork", artworkFile);
-        artwork.append("details", detail);
-        artwork.append("quantity", String(quantity));
+      const withFiles = sides.filter((s) => art[s].file);
+      if (withFiles.length > 0) {
+        const payload = new FormData();
+        for (const side of withFiles) {
+          // Field name carries the side so the shop knows which is which.
+          payload.append(`artwork_${side}`, art[side].file as File);
+        }
+        payload.append("details", detail);
+        payload.append("quantity", String(quantity));
         const upload = await fetch("/api/artwork", {
           method: "POST",
-          body: artwork,
+          body: payload,
         });
         if (!upload.ok) {
           const data = (await upload.json().catch(() => ({}))) as {
             error?: string;
           };
-          setError(
-            data.error ??
-              "Could not upload your artwork. Try a smaller file, or continue and email it to us.",
-          );
+          setError(data.error ?? "Could not upload your artwork. Try again.");
           setSubmitting(false);
           return;
         }
@@ -206,6 +240,7 @@ export function DtgOrderForm() {
           productId: "dtg",
           quantity,
           option: turnaround,
+          printsPerPiece: prints,
           sizes,
           notes: detail,
         }),
@@ -216,18 +251,20 @@ export function DtgOrderForm() {
         setSubmitting(false);
         return;
       }
-      window.location.href = data.url;
+      window.location.assign(data.url);
     } catch {
       setError("Could not reach the payment service. Please try again.");
       setSubmitting(false);
     }
   }
 
+  const current = art[activeSide];
+
   return (
     <div className="dtg-builder">
       <div className="dtg-builder__preview">
-        <div className="dtg-pick" role="group" aria-label="Choose your shirt">
-          <span className="dtg-pick__label">1. Choose your shirt</span>
+        <div className="dtg-pick" role="group" aria-label="Shirt shown in preview">
+          <span className="dtg-pick__label">1. Shirt colour for the preview</span>
           <div className="dtg-pick__options">
             {SHIRT_OPTIONS.map((o) => (
               <button
@@ -238,17 +275,38 @@ export function DtgOrderForm() {
                 onClick={() => setShirt(o.value)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={o.src} alt="" width={72} height={72} />
+                <img src={o.src} alt="" width={48} height={48} />
                 <span>{o.label}</span>
               </button>
             ))}
           </div>
+          <p className="quote-form__help">
+            For the mockup only — you supply the garments.
+          </p>
         </div>
 
+        {sides.length > 1 ? (
+          <div className="dtg-side-tabs" role="tablist" aria-label="Side to position">
+            {sides.map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="tab"
+                aria-selected={activeSide === s}
+                className={`dtg-side-tab${activeSide === s ? " is-active" : ""}`}
+                onClick={() => setEditingSide(s)}
+              >
+                {s === "front" ? "Front" : "Back"}
+                {art[s].file ? " ✓" : ""}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
         <ShirtMockup
-          artworkUrl={artworkUrl}
-          placement={placement}
-          onPlacementChange={setPlacement}
+          artworkUrl={current.url}
+          placement={current.placement}
+          onPlacementChange={(next) => setPlacementFor(activeSide, next)}
           shirt={shirt}
           showGrid={showGrid}
         />
@@ -265,20 +323,52 @@ export function DtgOrderForm() {
 
       <form className="quote-form dtg-builder__form" onSubmit={handleSubmit}>
         <div className="quote-form__row">
-          <label htmlFor="DtgArtwork">2. Upload your artwork</label>
-          <input
-            id="DtgArtwork"
-            type="file"
-            accept={ARTWORK_ACCEPT}
-            onChange={(e) => handleArtwork(e.target.files?.[0] ?? null)}
-          />
-          <p className="quote-form__help">
-            PNG with a transparent background works best. Up to 4MB.
-          </p>
+          <label htmlFor="DtgLocation">2. Print location</label>
+          <select
+            id="DtgLocation"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          >
+            {DTG_PRINT_LOCATIONS.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label}
+                {l.prints > 1 ? " — 2 prints per shirt" : ""}
+              </option>
+            ))}
+          </select>
+          {prints > 1 ? (
+            <p className="quote-form__help">
+              Two print locations means two prints per garment, so the
+              per-piece rate applies twice.
+            </p>
+          ) : null}
         </div>
 
+        {sides.map((side) => (
+          <div className="quote-form__row" key={side}>
+            <label htmlFor={`DtgArtwork-${side}`}>
+              3. Upload {side === "front" ? "front" : "back"} artwork
+            </label>
+            <input
+              id={`DtgArtwork-${side}`}
+              type="file"
+              accept={ARTWORK_ACCEPT}
+              onChange={(e) =>
+                handleArtwork(side, e.target.files?.[0] ?? null)
+              }
+            />
+            <p className="quote-form__help">
+              {art[side].file
+                ? `${art[side].file?.name} — click the ${side} tab above to position it.`
+                : "PNG with a transparent background works best. Up to 2MB."}
+            </p>
+          </div>
+        ))}
+
         <fieldset className="dtg-print-size">
-          <legend>Print size (inches)</legend>
+          <legend>
+            Print size for the {activeSide} (inches)
+          </legend>
           <div className="dtg-print-size__row">
             <label>
               <span>Width</span>
@@ -287,7 +377,7 @@ export function DtgOrderForm() {
                 min={0.5}
                 max={MAX_PRINT_WIDTH_IN}
                 step={0.25}
-                value={placement.widthIn}
+                value={current.placement.widthIn}
                 onChange={(e) => setPrintDimension("widthIn", e.target.value)}
               />
             </label>
@@ -298,7 +388,7 @@ export function DtgOrderForm() {
                 min={0.5}
                 max={MAX_PRINT_HEIGHT_IN}
                 step={0.25}
-                value={placement.heightIn}
+                value={current.placement.heightIn}
                 onChange={(e) => setPrintDimension("heightIn", e.target.value)}
               />
             </label>
@@ -311,37 +401,19 @@ export function DtgOrderForm() {
         </fieldset>
 
         <div className="quote-form__row">
-          <label htmlFor="DtgGarment">Garment choice</label>
-          <select
-            id="DtgGarment"
-            value={garment}
-            onChange={(e) => setGarment(e.target.value)}
-          >
-            {GARMENT_CHOICES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <p className="quote-form__help">
-            Our published DTG price covers printing on garments you supply.
-          </p>
-        </div>
-
-        <div className="quote-form__row">
-          <label htmlFor="DtgTurnaround">Turnaround</label>
+          <label htmlFor="DtgTurnaround">4. Turnaround</label>
           <select
             id="DtgTurnaround"
             value={turnaround}
             onChange={(e) => setTurnaround(e.target.value)}
           >
-            <option value="next_day">Next day — $25 each, $15 at 25+</option>
-            <option value="same_day">Same day — $35 each</option>
+            <option value="next_day">Next day — $25 per print, $15 at 25+</option>
+            <option value="same_day">Same day — $35 per print</option>
           </select>
         </div>
 
         <fieldset className="dtg-sizes">
-          <legend>How many of each size?</legend>
+          <legend>5. Sizes of the garments you&apos;re bringing</legend>
           <div className="dtg-sizes__grid">
             {GARMENT_SIZES.map((size) => (
               <label key={size} className="dtg-size">
@@ -358,29 +430,15 @@ export function DtgOrderForm() {
             ))}
           </div>
           <p className="quote-form__help">
-            Total: <strong>{quantity}</strong>{" "}
+            We don&apos;t stock blanks yet, so you supply the garments — tell
+            us what sizes to expect. Total: <strong>{quantity}</strong>{" "}
             {quantity === 1 ? "piece" : "pieces"}
             {quantity >= 25 ? " — bulk rate applied" : null}
           </p>
         </fieldset>
 
         <div className="quote-form__row">
-          <label htmlFor="DtgPrintLocation">Print location</label>
-          <select
-            id="DtgPrintLocation"
-            value={printLocation}
-            onChange={(e) => setPrintLocation(e.target.value)}
-          >
-            {DTG_PLACEMENTS.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="quote-form__row">
-          <label htmlFor="DtgFulfilment">Fulfilment</label>
+          <label htmlFor="DtgFulfilment">6. Fulfilment</label>
           <select
             id="DtgFulfilment"
             value={fulfilment}
@@ -401,7 +459,7 @@ export function DtgOrderForm() {
             rows={3}
             value={notes}
             maxLength={400}
-            placeholder="e.g. centre the print 3 inches below the collar"
+            placeholder="e.g. centre the front print 3 inches below the collar"
             onChange={(e) => setNotes(e.target.value)}
           />
         </div>
@@ -410,8 +468,8 @@ export function DtgOrderForm() {
           <div className="dtg-quote-notice">
             <p>
               <strong>This one needs a quote.</strong> We don&apos;t publish a
-              price for {quoteReasons.join(", ")}, so we&apos;ll price it
-              properly rather than guess.
+              shipping price, so we&apos;ll work it out with you rather than
+              guess.
             </p>
             <Link className="btn btn--primary" href="/quote">
               Request a quote
@@ -442,6 +500,12 @@ export function DtgOrderForm() {
               )}
             </div>
 
+            {missingArtwork.length > 0 ? (
+              <p className="quote-form__help">
+                Upload {missingArtwork.join(" and ")} artwork to continue.
+              </p>
+            ) : null}
+
             {error ? (
               <p className="quote-form__status" data-state="error">
                 {error}
@@ -451,7 +515,12 @@ export function DtgOrderForm() {
             <button
               type="submit"
               className="btn btn--primary btn--large quote-form__submit"
-              disabled={submitting || !sizeCheck.ok || !preview.ok}
+              disabled={
+                submitting ||
+                !sizeCheck.ok ||
+                !preview.ok ||
+                missingArtwork.length > 0
+              }
             >
               {submitting ? "Taking you to checkout…" : "Continue to payment"}
             </button>
