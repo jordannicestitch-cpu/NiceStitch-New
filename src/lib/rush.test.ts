@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   RUSH_CUTOFF_HOUR,
   SHOP_TIME_ZONE,
+  STANDARD_TURNAROUND_DAYS,
+  describeReadyDate,
   describeRushWindow,
   isRushOption,
+  readyDate,
   rushWindowAt,
+  shopDayKey,
 } from "./rush";
 
 // Reference dates, all in UTC. Los Angeles is UTC-8 in winter, UTC-7 in
@@ -15,6 +19,7 @@ const MON_1159_PST = new Date("2026-12-07T19:59:00Z");
 const FRI_2PM_PST = new Date("2026-12-11T22:00:00Z");
 const SAT_10AM_PST = new Date("2026-12-05T18:00:00Z");
 const SUN_10AM_PST = new Date("2026-12-06T18:00:00Z");
+const THU_3PM_PST = new Date("2026-12-03T23:00:00Z");
 const MON_11AM_PDT = new Date("2026-07-06T18:00:00Z");
 const MON_NOON_PDT = new Date("2026-07-06T19:00:00Z");
 
@@ -125,5 +130,51 @@ describe("spotting a rush order", () => {
     expect(isRushOption("6yd_standard")).toBe(false);
     expect(isRushOption(undefined)).toBe(false);
     expect(isRushOption("")).toBe(false);
+  });
+});
+
+describe("standard turnaround", () => {
+  it("is three working days", () => {
+    expect(STANDARD_TURNAROUND_DAYS).toBe(3);
+  });
+
+  it("lands on Tuesday for a Thursday order", () => {
+    // Fri, Mon, Tue — the weekend is not worked.
+    expect(describeReadyDate(THU_3PM_PST, 3, SHOP_TIME_ZONE)).toBe(
+      "Tuesday 8 December",
+    );
+  });
+
+  it("lands on Wednesday for a Friday order", () => {
+    expect(describeReadyDate(FRI_2PM_PST, 3, SHOP_TIME_ZONE)).toBe(
+      "Wednesday 16 December",
+    );
+  });
+
+  it("never lands on a weekend, whatever day it starts", () => {
+    for (let i = 0; i < 14; i++) {
+      const start = new Date(MON_11AM_PST.getTime() + i * 86_400_000);
+      const day = readyDate(start, 3, SHOP_TIME_ZONE).getUTCDay();
+      expect(day).not.toBe(0);
+      expect(day).not.toBe(6);
+    }
+  });
+
+  it("counts the shop's day, not the viewer's", () => {
+    // 2026-12-07T19:00Z is still Monday in Los Angeles but Monday evening in
+    // London — same shop day, so the same ready date.
+    expect(describeReadyDate(MON_11AM_PST, 3, SHOP_TIME_ZONE)).toBe(
+      "Thursday 10 December",
+    );
+  });
+
+  it("rolls the shop day over only when the shop's midnight passes", () => {
+    // 07:00 UTC on the 5th is still the 4th in Los Angeles.
+    expect(shopDayKey(new Date("2026-12-05T07:00:00Z"), SHOP_TIME_ZONE)).toBe(
+      "2026-12-04",
+    );
+    expect(shopDayKey(new Date("2026-12-05T09:00:00Z"), SHOP_TIME_ZONE)).toBe(
+      "2026-12-05",
+    );
   });
 });

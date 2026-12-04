@@ -36,8 +36,8 @@ export default function DtfOrderPage() {
               <strong>{formatMoney(priceFor(SMALLEST_SHEET, "standard"))}</strong>{" "}
               per sheet
               <span className="product-price__alt">
-                $10 a yard · $15 same-day rush · {SMALLEST_SHEET.yards} to{" "}
-                {LARGEST_SHEET.yards} yards
+                $10 a yard in 3 days · $15 same-day rush ·{" "}
+                {SMALLEST_SHEET.yards} to {LARGEST_SHEET.yards} yards
               </span>
             </p>
           </div>
@@ -48,6 +48,10 @@ export default function DtfOrderPage() {
             </li>
             <li>
               <strong>One flat price per sheet</strong> — however much you fit
+            </li>
+            <li>
+              <strong>3 working days</strong>, or same day if it&apos;s in
+              before noon
             </li>
             <li>
               <strong>Gang as many designs as you like</strong> onto one sheet
@@ -85,6 +89,11 @@ export default function DtfOrderPage() {
             {LARGEST_SHEET.yards} yards (
             {formatMoney(priceFor(LARGEST_SHEET, "standard"))}) — and the
             price is the same whether you put one design on it or a hundred.
+          </p>
+          <p>
+            <strong>Standard is 3 working days</strong> — the builder shows
+            the date your sheet would be ready before you pay. Weekends
+            aren&apos;t working days, so a Friday order is ready Wednesday.
           </p>
           <p>
             <strong>Rush is same-day printing.</strong> We can only promise it

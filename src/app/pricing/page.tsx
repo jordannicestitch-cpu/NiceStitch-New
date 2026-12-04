@@ -100,7 +100,7 @@ export default function PricingPage() {
                 ))}
               </tbody>
             </table>
-            <p className="price-card__note">$10 a yard, or $15 a yard for rush. Rush is printed the same day, on weekdays, for orders in before 12 noon. Priced per sheet — gang as many designs as you can fit onto it.</p>
+            <p className="price-card__note">$10 a yard on a 3 working day turnaround, or $15 a yard for rush. Rush is printed the same day, on weekdays, for orders in before 12 noon. Priced per sheet — gang as many designs as you can fit onto it.</p>
           </section>
 
           <section className="price-card" id="price-signs">

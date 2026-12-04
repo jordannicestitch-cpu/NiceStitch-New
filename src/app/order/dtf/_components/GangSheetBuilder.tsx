@@ -31,9 +31,11 @@ import {
   type TurnaroundId,
 } from "@/lib/gangsheet";
 import {
+  STANDARD_TURNAROUND_DAYS,
+  describeReadyDate,
   describeRushWindow,
   rushWindowAt,
-  type RushState,
+  shopDayKey,
 } from "@/lib/rush";
 
 // Each file is capped so a full sheet of designs still fits inside Vercel's
@@ -49,7 +51,7 @@ const MAX_QTY = 50;
 // The shop clock, read through an external store so a statically served page
 // doesn't hydrate with a stale answer. The snapshot is a plain string, which
 // React can compare between renders; "unknown" is what the server renders.
-type RushSnapshot = RushState | "unknown";
+type RushSnapshot = string;
 
 function subscribeToShopClock(onChange: () => void): () => void {
   const id = setInterval(onChange, 30_000);
@@ -57,7 +59,7 @@ function subscribeToShopClock(onChange: () => void): () => void {
 }
 
 function clientRushSnapshot(): RushSnapshot {
-  return rushWindowAt().state;
+  return `${rushWindowAt().state}|${shopDayKey()}`;
 }
 
 function serverRushSnapshot(): RushSnapshot {
@@ -89,10 +91,14 @@ export function GangSheetBuilder() {
     clientRushSnapshot,
     serverRushSnapshot,
   );
-  const rushWindow = useMemo(
-    () => (rushSnapshot === "unknown" ? null : rushWindowAt()),
+  const shopClock = useMemo(
+    () =>
+      rushSnapshot === "unknown"
+        ? null
+        : { window: rushWindowAt(), ready: describeReadyDate() },
     [rushSnapshot],
   );
+  const rushWindow = shopClock?.window ?? null;
   // Until the browser has told us the time, rush stays on offer rather than
   // flashing "unavailable" at someone who can actually have it.
   const rushOpen = rushWindow === null || rushWindow.open;
@@ -517,7 +523,9 @@ export function GangSheetBuilder() {
                   onClick={() => setChosenTurnaround(option.id)}
                 >
                   <span className="gang__size-dim">
-                    {option.id === "rush" ? "Rush — same day" : option.label}
+                    {option.id === "rush"
+                      ? "Rush — same day"
+                      : `Standard — ${STANDARD_TURNAROUND_DAYS} days`}
                   </span>
                   <span className="gang__size-yards">
                     {formatMoney(option.perYard)} a yard
@@ -533,11 +541,15 @@ export function GangSheetBuilder() {
             {rushWindow && !rushWindow.open ? (
               <strong>{describeRushWindow(rushWindow)}</strong>
             ) : (
+              <>Rush is printed the same day — weekdays, in before 12 noon.</>
+            )}{" "}
+            {shopClock && turnaround === "standard" ? (
               <>
-                Rush is printed the same day — weekdays, in before 12 noon.
-                Standard turnaround is confirmed with you before printing.
+                Standard is {STANDARD_TURNAROUND_DAYS} working days — ordered
+                now, ready <strong>{shopClock.ready}</strong>. We confirm
+                before printing.
               </>
-            )}
+            ) : null}
           </p>
         </fieldset>
 

@@ -1,4 +1,5 @@
-// When same-day (rush) printing can actually be promised.
+// The shop calendar: when same-day (rush) printing can be promised, and when
+// a standard order will be ready.
 //
 // Rush means the sheet is printed the same day, so it is only offered when
 // the shop can still do it: weekdays, before noon. The cutoff is judged in
@@ -10,6 +11,13 @@ export const SHOP_TIME_ZONE = "America/Los_Angeles";
 
 /** Orders must be in before this hour, shop time, to print the same day. */
 export const RUSH_CUTOFF_HOUR = 12; // noon
+
+/**
+ * Standard turnaround, in working days. Business days rather than calendar
+ * days because the shop is closed Saturday and Sunday — three calendar days
+ * from a Friday would land on a Monday the press never worked.
+ */
+export const STANDARD_TURNAROUND_DAYS = 3;
 
 export type RushState = "open" | "weekend" | "after_cutoff";
 
@@ -102,4 +110,69 @@ export function describeRushWindow(window: RushWindow): string {
 /** Catalog option ids are "<size>_<turnaround>", e.g. "6yd_rush". */
 export function isRushOption(option: string | undefined): boolean {
   return typeof option === "string" && option.endsWith("_rush");
+}
+
+
+// --- Standard turnaround ---------------------------------------------------
+
+function isWeekendDay(day: number): boolean {
+  return day === 0 || day === 6;
+}
+
+/** Today's calendar date as the shop sees it. */
+function shopDate(now: Date, timeZone: string): { y: number; m: number; d: number } {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (type: string) =>
+    Number(parts.find((p) => p.type === type)?.value ?? "1");
+  return { y: get("year"), m: get("month"), d: get("day") };
+}
+
+/** Stable key for "which day is it in the shop", for memoising on the clock. */
+export function shopDayKey(
+  now: Date = new Date(),
+  timeZone: string = SHOP_TIME_ZONE,
+): string {
+  const { y, m, d } = shopDate(now, timeZone);
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+/**
+ * The date a standard order placed now would be ready, skipping weekends.
+ *
+ * Calendar maths is done on a UTC date built from the shop's own Y/M/D, so
+ * adding days can't be knocked sideways by the viewer's timezone or by a
+ * daylight-saving change partway through the turnaround.
+ */
+export function readyDate(
+  now: Date = new Date(),
+  businessDays: number = STANDARD_TURNAROUND_DAYS,
+  timeZone: string = SHOP_TIME_ZONE,
+): Date {
+  const { y, m, d } = shopDate(now, timeZone);
+  let cursor = Date.UTC(y, m - 1, d);
+  let added = 0;
+  while (added < businessDays) {
+    cursor += 24 * 60 * 60 * 1000;
+    if (!isWeekendDay(new Date(cursor).getUTCDay())) added++;
+  }
+  return new Date(cursor);
+}
+
+/** "Tuesday 8 December", for showing next to the standard option. */
+export function describeReadyDate(
+  now: Date = new Date(),
+  businessDays: number = STANDARD_TURNAROUND_DAYS,
+  timeZone: string = SHOP_TIME_ZONE,
+): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(readyDate(now, businessDays, timeZone));
 }
