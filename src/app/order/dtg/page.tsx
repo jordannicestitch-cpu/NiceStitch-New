@@ -48,8 +48,7 @@ export default function DtgOrderPage() {
               <strong>Same day available</strong> — weekdays, in before 12 noon
             </li>
             <li>
-              <strong>Next day</strong> — weekdays, from the next morning
-              after 6pm
+              <strong>Next day</strong> — weekdays, so Friday is ready Monday
             </li>
             <li>
               <strong>Local pickup</strong> at 1301 S Main St, Unit 103

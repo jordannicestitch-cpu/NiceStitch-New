@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  ORDER_CUTOFF_HOUR,
   RUSH_CUTOFF_HOUR,
   SHOP_TIME_ZONE,
   STANDARD_TURNAROUND_DAYS,
@@ -24,6 +23,7 @@ const THU_3PM_PST = new Date("2026-12-03T23:00:00Z");
 const THU_5PM_PST = new Date("2026-12-04T01:00:00Z");
 const THU_6PM_PST = new Date("2026-12-04T02:00:00Z");
 const THU_8PM_PST = new Date("2026-12-04T04:00:00Z");
+const FRI_9PM_PST = new Date("2026-12-12T05:00:00Z");
 const MON_11AM_PDT = new Date("2026-07-06T18:00:00Z");
 const MON_NOON_PDT = new Date("2026-07-06T19:00:00Z");
 
@@ -188,35 +188,39 @@ describe("standard turnaround", () => {
   });
 });
 
-describe("orders placed after the shop closes", () => {
-  it("counts from the next working day, not today", () => {
-    // Thursday 8pm: nobody picks it up until Friday, so one working day
-    // lands on Monday rather than Friday.
+describe("orders placed outside shop hours", () => {
+  it("is ready the same day as one placed during the afternoon", () => {
+    // An overnight order is picked up the next morning and still turned
+    // round that day, so Thursday 8pm matches Thursday 5pm.
     expect(describeReadyDate(THU_8PM_PST, 1, SHOP_TIME_ZONE)).toBe(
-      "Monday 7 December",
+      "Friday 4 December",
     );
-  });
-
-  it("still counts from today just before closing", () => {
     expect(describeReadyDate(THU_5PM_PST, 1, SHOP_TIME_ZONE)).toBe(
       "Friday 4 December",
     );
   });
 
-  it("switches exactly at closing time", () => {
-    const before = describeReadyDate(THU_5PM_PST, 1, SHOP_TIME_ZONE);
-    const after = describeReadyDate(THU_6PM_PST, 1, SHOP_TIME_ZONE);
-    expect(before).not.toBe(after);
-    expect(after).toBe("Monday 7 December");
+  it("does not shift at any hour of a weekday evening", () => {
+    for (const at of [THU_3PM_PST, THU_5PM_PST, THU_6PM_PST, THU_8PM_PST]) {
+      expect(describeReadyDate(at, 1, SHOP_TIME_ZONE)).toBe("Friday 4 December");
+    }
   });
 
-  it("treats a weekend order as arriving Monday", () => {
-    // Saturday: picked up Monday, one working day later is Tuesday.
+  it("still rolls a Friday order to Monday, afternoon or evening", () => {
+    expect(describeReadyDate(FRI_2PM_PST, 1, SHOP_TIME_ZONE)).toBe(
+      "Monday 14 December",
+    );
+    expect(describeReadyDate(FRI_9PM_PST, 1, SHOP_TIME_ZONE)).toBe(
+      "Monday 14 December",
+    );
+  });
+
+  it("gives a weekend order the next working day", () => {
     expect(describeReadyDate(SAT_10AM_PST, 1, SHOP_TIME_ZONE)).toBe(
-      "Tuesday 8 December",
+      "Monday 7 December",
     );
     expect(describeReadyDate(SUN_10AM_PST, 1, SHOP_TIME_ZONE)).toBe(
-      "Tuesday 8 December",
+      "Monday 7 December",
     );
   });
 
@@ -230,9 +234,5 @@ describe("orders placed after the shop closes", () => {
       expect(quoted).toBeGreaterThanOrEqual(previous);
       previous = quoted;
     }
-  });
-
-  it("uses the shop's published closing time", () => {
-    expect(ORDER_CUTOFF_HOUR).toBe(18);
   });
 });

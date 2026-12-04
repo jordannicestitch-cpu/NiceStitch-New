@@ -19,16 +19,6 @@ export const RUSH_CUTOFF_HOUR = 12; // noon
  */
 export const STANDARD_TURNAROUND_DAYS = 3;
 
-/**
- * An order placed after the shop closes isn't picked up until the next
- * working day, so turnaround is counted from then.
- *
- * 18:00 is the shop's own published closing time (Mon-Fri 9am-6pm), not a
- * number I chose. Quoting from the next working day errs late rather than
- * early: a date beaten is fine, a date missed is a complaint.
- */
-export const ORDER_CUTOFF_HOUR = 18;
-
 export type RushState = "open" | "weekend" | "after_cutoff";
 
 export type RushWindow = {
@@ -170,24 +160,15 @@ export function readyDate(
   now: Date = new Date(),
   businessDays: number = STANDARD_TURNAROUND_DAYS,
   timeZone: string = SHOP_TIME_ZONE,
-  cutoffHour: number = ORDER_CUTOFF_HOUR,
 ): Date {
   const { y, m, d } = shopDate(now, timeZone);
-  const { hour } = shopClock(now, timeZone);
   const DAY = 24 * 60 * 60 * 1000;
 
+  // Counted from the day the order arrives, with no evening cutoff: the shop
+  // picks up an overnight order the next morning and still turns it round
+  // that day, so a Thursday-night order is ready Friday. Only weekends move
+  // the date, because those are the days nobody is on the machines.
   let cursor = Date.UTC(y, m - 1, d);
-
-  // Which day the job is actually picked up: today if the shop is open and
-  // still taking work, otherwise the next working day.
-  const openToday =
-    !isWeekendDay(new Date(cursor).getUTCDay()) && hour < cutoffHour;
-  if (!openToday) {
-    do {
-      cursor += DAY;
-    } while (isWeekendDay(new Date(cursor).getUTCDay()));
-  }
-
   let added = 0;
   while (added < businessDays) {
     cursor += DAY;
@@ -201,14 +182,13 @@ export function describeReadyDate(
   now: Date = new Date(),
   businessDays: number = STANDARD_TURNAROUND_DAYS,
   timeZone: string = SHOP_TIME_ZONE,
-  cutoffHour: number = ORDER_CUTOFF_HOUR,
 ): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",
     month: "long",
-  }).format(readyDate(now, businessDays, timeZone, cutoffHour));
+  }).format(readyDate(now, businessDays, timeZone));
 }
 
 /** Working days for DTG's next-day turnaround. */

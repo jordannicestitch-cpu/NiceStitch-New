@@ -474,7 +474,7 @@ export function DtgOrderForm() {
               <>
                 Ordered now, ready{" "}
                 <strong>{shopClock.nextDayReady}</strong>. We work weekdays,
-                and anything in after 6pm starts the next morning.{" "}
+                so a Friday order is ready Monday.{" "}
               </>
             ) : null}
             {rushWindow && !rushWindow.open ? (
