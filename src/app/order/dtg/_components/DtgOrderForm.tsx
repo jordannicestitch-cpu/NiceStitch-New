@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { formatMoney, priceSelection } from "@/lib/catalog";
 import { ShirtMockup } from "./ShirtMockup";
@@ -26,6 +32,22 @@ import {
   type PrintSide,
   type SizeBreakdown,
 } from "@/lib/dtg";
+import { describeRushWindow, rushWindowAt, shopDayKey } from "@/lib/rush";
+
+// The shop clock, read through an external store so this statically served
+// page doesn't hydrate with a stale answer. See lib/rush.ts.
+function subscribeToShopClock(onChange: () => void): () => void {
+  const id = setInterval(onChange, 30_000);
+  return () => clearInterval(id);
+}
+
+function clientClockSnapshot(): string {
+  return `${rushWindowAt().state}|${shopDayKey()}`;
+}
+
+function serverClockSnapshot(): string {
+  return "unknown";
+}
 
 // Vercel rejects request bodies over 4.5MB before the handler runs. With two
 // artwork files possible, each is capped so the pair still fits.
@@ -56,7 +78,25 @@ const emptySide = (): SideArt => ({
 });
 
 export function DtgOrderForm() {
-  const [turnaround, setTurnaround] = useState("next_day");
+  const [chosenTurnaround, setChosenTurnaround] = useState("next_day");
+
+  const clockSnapshot = useSyncExternalStore(
+    subscribeToShopClock,
+    clientClockSnapshot,
+    serverClockSnapshot,
+  );
+  const rushWindow = useMemo(
+    () => (clockSnapshot === "unknown" ? null : rushWindowAt()),
+    [clockSnapshot],
+  );
+  // Until the browser reports the time, same day stays on offer rather than
+  // flashing "unavailable" at someone who can still have it.
+  const sameDayOpen = rushWindow === null || rushWindow.open;
+
+  // Derived, not stored: if noon passes while the order is being built, it
+  // falls back to next day instead of charging $35 for a slot that closed.
+  const turnaround =
+    chosenTurnaround === "same_day" && !sameDayOpen ? "next_day" : chosenTurnaround;
   const [location, setLocation] = useState<string>("front");
   const [fulfilment, setFulfilment] = useState<string>("pickup");
   const [sizes, setSizes] = useState<SizeBreakdown>({ M: 1 });
@@ -405,11 +445,21 @@ export function DtgOrderForm() {
           <select
             id="DtgTurnaround"
             value={turnaround}
-            onChange={(e) => setTurnaround(e.target.value)}
+            onChange={(e) => setChosenTurnaround(e.target.value)}
           >
             <option value="next_day">Next day — $25 per print, $15 at 25+</option>
-            <option value="same_day">Same day — $35 per print</option>
+            <option value="same_day" disabled={!sameDayOpen}>
+              Same day — $35 per print
+              {sameDayOpen ? "" : " (closed for today)"}
+            </option>
           </select>
+          <p className="quote-form__help">
+            {rushWindow && !rushWindow.open ? (
+              <strong>{describeRushWindow(rushWindow)}</strong>
+            ) : (
+              "Same day is weekdays only, for orders in before 12 noon."
+            )}
+          </p>
         </div>
 
         <fieldset className="dtg-sizes">

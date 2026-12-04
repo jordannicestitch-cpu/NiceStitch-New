@@ -5,7 +5,7 @@ import {
   STANDARD_TURNAROUND_DAYS,
   describeReadyDate,
   describeRushWindow,
-  isRushOption,
+  isSameDayOption,
   readyDate,
   rushWindowAt,
   shopDayKey,
@@ -110,26 +110,31 @@ describe("what the customer is told", () => {
   it("explains the weekend, naming Monday", () => {
     const text = describeRushWindow(rushWindowAt(SAT_10AM_PST, SHOP_TIME_ZONE));
     expect(text).toContain("weekdays only");
-    expect(text).toContain("Monday morning");
+    expect(text).toContain("It opens again Monday morning");
   });
 
   it("explains the noon cutoff, naming tomorrow", () => {
     const text = describeRushWindow(rushWindowAt(MON_NOON_PST, SHOP_TIME_ZONE));
     expect(text).toContain("before 12 noon");
-    expect(text).toContain("tomorrow morning");
+    expect(text).toContain("It opens again tomorrow morning");
   });
 });
 
-describe("spotting a rush order", () => {
-  it("recognises the rush option ids", () => {
-    expect(isRushOption("6yd_rush")).toBe(true);
-    expect(isRushOption("10yd_rush")).toBe(true);
+describe("spotting a same-day order", () => {
+  it("recognises the DTF rush option ids", () => {
+    expect(isSameDayOption("6yd_rush")).toBe(true);
+    expect(isSameDayOption("10yd_rush")).toBe(true);
   });
 
-  it("leaves standard orders alone", () => {
-    expect(isRushOption("6yd_standard")).toBe(false);
-    expect(isRushOption(undefined)).toBe(false);
-    expect(isRushOption("")).toBe(false);
+  it("recognises DTG same day", () => {
+    expect(isSameDayOption("same_day")).toBe(true);
+  });
+
+  it("leaves the slower turnarounds alone", () => {
+    expect(isSameDayOption("6yd_standard")).toBe(false);
+    expect(isSameDayOption("next_day")).toBe(false);
+    expect(isSameDayOption(undefined)).toBe(false);
+    expect(isSameDayOption("")).toBe(false);
   });
 });
 

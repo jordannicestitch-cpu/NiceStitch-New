@@ -29,7 +29,7 @@ export default function DtgOrderPage() {
             <p className="product-price">
               <strong>$25</strong> per print
               <span className="product-price__alt">
-                $15 each at 25+ · $35 same day
+                $15 each at 25+ · $35 same day, in before noon
               </span>
             </p>
           </div>
@@ -43,6 +43,9 @@ export default function DtgOrderPage() {
             </li>
             <li>
               <strong>You supply the garments</strong> — we print them
+            </li>
+            <li>
+              <strong>Same day available</strong> — weekdays, in before 12 noon
             </li>
             <li>
               <strong>Local pickup</strong> at 1301 S Main St, Unit 103

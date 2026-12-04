@@ -102,14 +102,22 @@ export function describeRushWindow(window: RushWindow): string {
     ? "tomorrow morning"
     : `${window.nextOpenDay} morning`;
   if (window.state === "weekend") {
-    return `Same-day printing runs weekdays only. Rush opens again ${when}.`;
+    return `Same-day printing runs weekdays only. It opens again ${when}.`;
   }
-  return `Same-day orders have to be in before 12 noon. Rush opens again ${when}.`;
+  return `Same-day orders have to be in before 12 noon. It opens again ${when}.`;
 }
 
-/** Catalog option ids are "<size>_<turnaround>", e.g. "6yd_rush". */
-export function isRushOption(option: string | undefined): boolean {
-  return typeof option === "string" && option.endsWith("_rush");
+/**
+ * Whether a catalog option promises printing the same day, and so can only be
+ * sold inside the window above.
+ *
+ * Two products spell it differently: DTF gang sheets use "<size>_rush" (e.g.
+ * "6yd_rush") because size and turnaround share one option, and DTG uses a
+ * plain "same_day". Both are the same promise on the same press.
+ */
+export function isSameDayOption(option: string | undefined): boolean {
+  if (typeof option !== "string") return false;
+  return option === "same_day" || option.endsWith("_rush");
 }
 
 
