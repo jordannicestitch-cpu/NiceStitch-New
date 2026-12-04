@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { formatMoney } from "@/lib/catalog";
 import {
@@ -24,6 +30,11 @@ import {
   type SheetSizeId,
   type TurnaroundId,
 } from "@/lib/gangsheet";
+import {
+  describeRushWindow,
+  rushWindowAt,
+  type RushState,
+} from "@/lib/rush";
 
 // Each file is capped so a full sheet of designs still fits inside Vercel's
 // 4.5MB request limit when the artwork is emailed to the shop.
@@ -34,6 +45,24 @@ const MAX_SHEETS = 25;
 const DEFAULT_WIDTH_IN = 4;
 const MIN_WIDTH_IN = 0.25;
 const MAX_QTY = 50;
+
+// The shop clock, read through an external store so a statically served page
+// doesn't hydrate with a stale answer. The snapshot is a plain string, which
+// React can compare between renders; "unknown" is what the server renders.
+type RushSnapshot = RushState | "unknown";
+
+function subscribeToShopClock(onChange: () => void): () => void {
+  const id = setInterval(onChange, 30_000);
+  return () => clearInterval(id);
+}
+
+function clientRushSnapshot(): RushSnapshot {
+  return rushWindowAt().state;
+}
+
+function serverRushSnapshot(): RushSnapshot {
+  return "unknown";
+}
 
 type Upload = {
   id: string;
@@ -52,7 +81,27 @@ export function GangSheetBuilder() {
   // so their arrangement isn't thrown away on the next re-render.
   const [manual, setManual] = useState<readonly Placement[] | null>(null);
   const [sizeId, setSizeId] = useState<SheetSizeId>(SMALLEST_SHEET.id);
-  const [turnaround, setTurnaround] = useState<TurnaroundId>(DEFAULT_TURNAROUND);
+  const [chosenTurnaround, setChosenTurnaround] =
+    useState<TurnaroundId>(DEFAULT_TURNAROUND);
+
+  const rushSnapshot = useSyncExternalStore(
+    subscribeToShopClock,
+    clientRushSnapshot,
+    serverRushSnapshot,
+  );
+  const rushWindow = useMemo(
+    () => (rushSnapshot === "unknown" ? null : rushWindowAt()),
+    [rushSnapshot],
+  );
+  // Until the browser has told us the time, rush stays on offer rather than
+  // flashing "unavailable" at someone who can actually have it.
+  const rushOpen = rushWindow === null || rushWindow.open;
+
+  // Derived, not stored: if noon passes while the sheet is being built, the
+  // order silently falls back to standard instead of charging the rush
+  // premium for a slot that has closed.
+  const turnaround: TurnaroundId =
+    chosenTurnaround === "rush" && !rushOpen ? "standard" : chosenTurnaround;
   const [sheets, setSheets] = useState(1);
   const [marginIn, setMarginIn] = useState(DEFAULT_MARGIN_IN);
   const [rightsOk, setRightsOk] = useState(false);
@@ -456,26 +505,39 @@ export function GangSheetBuilder() {
         <fieldset className="gang__sizes">
           <legend>3. Turnaround</legend>
           <div className="gang__turn">
-            {TURNAROUNDS.map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                className={`gang__size${option.id === turnaround ? " is-active" : ""}`}
-                aria-pressed={option.id === turnaround}
-                onClick={() => setTurnaround(option.id)}
-              >
-                <span className="gang__size-dim">{option.label}</span>
-                <span className="gang__size-yards">
-                  {formatMoney(option.perYard)} a yard
-                </span>
-                <span className="gang__size-price">
-                  {formatMoney(size.yards * option.perYard)}
-                </span>
-              </button>
-            ))}
+            {TURNAROUNDS.map((option) => {
+              const closed = option.id === "rush" && !rushOpen;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={`gang__size${option.id === turnaround ? " is-active" : ""}`}
+                  aria-pressed={option.id === turnaround}
+                  disabled={closed}
+                  onClick={() => setChosenTurnaround(option.id)}
+                >
+                  <span className="gang__size-dim">
+                    {option.id === "rush" ? "Rush — same day" : option.label}
+                  </span>
+                  <span className="gang__size-yards">
+                    {formatMoney(option.perYard)} a yard
+                  </span>
+                  <span className="gang__size-price">
+                    {formatMoney(size.yards * option.perYard)}
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <p className="quote-form__help">
-            We&apos;ll confirm the exact date with you before printing.
+            {rushWindow && !rushWindow.open ? (
+              <strong>{describeRushWindow(rushWindow)}</strong>
+            ) : (
+              <>
+                Rush is printed the same day — weekdays, in before 12 noon.
+                Standard turnaround is confirmed with you before printing.
+              </>
+            )}
           </p>
         </fieldset>
 

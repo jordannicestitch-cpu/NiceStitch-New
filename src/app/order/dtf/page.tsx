@@ -36,7 +36,7 @@ export default function DtfOrderPage() {
               <strong>{formatMoney(priceFor(SMALLEST_SHEET, "standard"))}</strong>{" "}
               per sheet
               <span className="product-price__alt">
-                $10 a yard · $15 a yard rush · {SMALLEST_SHEET.yards} to{" "}
+                $10 a yard · $15 same-day rush · {SMALLEST_SHEET.yards} to{" "}
                 {LARGEST_SHEET.yards} yards
               </span>
             </p>
@@ -84,7 +84,13 @@ export default function DtfOrderPage() {
             {formatMoney(priceFor(SMALLEST_SHEET, "standard"))}) to{" "}
             {LARGEST_SHEET.yards} yards (
             {formatMoney(priceFor(LARGEST_SHEET, "standard"))}) — and the
-            price is the same whether you put one design on it or a hundred. So it pays to fill the sheet: pack your designs
+            price is the same whether you put one design on it or a hundred.
+          </p>
+          <p>
+            <strong>Rush is same-day printing.</strong> We can only promise it
+            on weekdays for orders placed before 12 noon, so the option turns
+            itself off outside those hours rather than taking your money for a
+            day we can&apos;t hit. Weekend orders go on Monday. So it pays to fill the sheet: pack your designs
             in, add the extra sizes you know you&apos;ll want, and use the{" "}
             <strong>Auto-nest</strong> button to squeeze them together. The bar
             under the sheet shows how much room you have left.

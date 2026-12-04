@@ -1324,3 +1324,10 @@ ul { padding-left: 1.25em; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .6rem;
 }
+
+.gang__size:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  border-color: var(--color-border);
+}
+.gang__size:disabled:hover { border-color: var(--color-border); }

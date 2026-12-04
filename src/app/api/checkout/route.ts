@@ -8,6 +8,7 @@ import {
   describeSizes,
   type SizeBreakdown,
 } from "@/lib/dtg";
+import { describeRushWindow, isRushOption, rushWindowAt } from "@/lib/rush";
 
 type Body = {
   productId?: unknown;
@@ -70,6 +71,20 @@ export async function POST(request: Request) {
 
   const priced = priceSelection(selection);
   if (!priced.ok) return badRequest(priced.error);
+
+  // Rush is a same-day promise, so it can only be sold while the shop can
+  // still keep it. Checked here and not only in the browser: the page is
+  // statically served and its copy of the clock could be hours stale, and a
+  // request can be made directly. Taking the rush premium at midnight on a
+  // Sunday would be charging more for something undeliverable.
+  if (isRushOption(selection.option)) {
+    const window = rushWindowAt();
+    if (!window.open) {
+      return badRequest(
+        `${describeRushWindow(window)} Please choose standard turnaround.`,
+      );
+    }
+  }
 
   // A size breakdown has to agree with the quantity being charged, or the shop
   // gets told to print a different number of shirts than the customer paid for.
