@@ -1,18 +1,21 @@
 :root {
-  /* Nice Stitch: black wordmark on light blue (#79CCE4), sampled from the logo. */
+  /* BT Studios: orange mark on black, taken from the logo.
+     The logo orange is only 3.06:1 on white — fine for fills, buttons and
+     large type, but it fails as body-text colour. --color-brand-deep is the
+     darkened version for links and small text, at 4.70:1. */
   --color-ink: #0d0d0d;
   --color-ink-soft: #1e2227;
-  --color-brand: #79cce4;        /* the logo blue — fills and bands */
-  --color-brand-deep: #0f7ba3;   /* darkened for text/links that need contrast */
-  --color-accent: #79cce4;       /* primary action = the logo blue */
-  --color-deep: #0b2a38;         /* deep blue for dark surfaces (was black) */
-  --color-accent-soft: #ddf1f9;  /* pale blue tint for chips and fills */
-  --color-gold: #79cce4;         /* legacy token, now the brand blue */
-  --color-bg: #f6fbfd;
+  --color-brand: #f26a1f;        /* the logo orange — fills and bands */
+  --color-brand-deep: #c44f0c;   /* darkened for text/links that need contrast */
+  --color-accent: #f26a1f;       /* primary action = the logo orange */
+  --color-deep: #121212;         /* near-black, the logo's own ground */
+  --color-accent-soft: #fdeee3;  /* pale orange tint for chips and fills */
+  --color-gold: #f26a1f;         /* legacy token, now the brand orange */
+  --color-bg: #faf8f6;
   --color-surface: #ffffff;
   --color-text: #15181b;
-  --color-muted: #5f6a70;
-  --color-border: #dfeaf0;
+  --color-muted: #6b625d;
+  --color-border: #e8e0da;
   --radius: 14px;
   --radius-sm: 8px;
   --shadow-sm: 0 1px 2px rgba(21, 23, 28, 0.06), 0 1px 1px rgba(21, 23, 28, 0.04);
@@ -91,7 +94,7 @@ ul { padding-left: 1.25em; }
   border-color: var(--color-accent);
   box-shadow: var(--shadow-md);
 }
-.btn--primary:hover { background: #8fd6ea; border-color: #8fd6ea; }
+.btn--primary:hover { background: #f58242; border-color: #f58242; }
 .btn--primary:hover { box-shadow: var(--shadow-lg); }
 .btn--ghost {
   background: transparent;
@@ -166,7 +169,7 @@ ul { padding-left: 1.25em; }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(246, 251, 253, 0.92);
+  background: rgba(250, 248, 246, 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-border);
@@ -238,9 +241,9 @@ ul { padding-left: 1.25em; }
   color: #fff;
   padding: 8rem 0 7rem;
   background:
-    radial-gradient(ellipse 60% 80% at 85% 0%, rgba(121, 204, 228, 0.34), transparent 60%),
-    radial-gradient(ellipse 50% 60% at 10% 100%, rgba(15, 123, 163, 0.26), transparent 60%),
-    linear-gradient(160deg, var(--color-deep) 0%, #10415a 100%);
+    radial-gradient(ellipse 60% 80% at 85% 0%, rgba(242, 106, 31, 0.34), transparent 60%),
+    radial-gradient(ellipse 50% 60% at 10% 100%, rgba(196, 79, 12, 0.26), transparent 60%),
+    linear-gradient(160deg, var(--color-deep) 0%, #2b2422 100%);
 }
 /* Halftone dot texture — a screen-printing motif, and it keeps the hero from
    looking empty until a real press/garment photo is dropped in. */
@@ -257,7 +260,7 @@ ul { padding-left: 1.25em; }
    --hero-image, e.g. style="--hero-image: url('/assets/img/press.jpg')" */
 .hero--photo {
   background-image:
-    linear-gradient(100deg, rgba(8,36,50,0.94) 0%, rgba(9,44,62,0.76) 45%, rgba(11,52,72,0.42) 100%),
+    linear-gradient(100deg, rgba(16,14,13,0.94) 0%, rgba(24,20,18,0.76) 45%, rgba(34,27,23,0.42) 100%),
     var(--hero-image);
   background-size: cover;
   background-position: center;
@@ -271,8 +274,8 @@ ul { padding-left: 1.25em; }
   font-size: .78rem;
   font-weight: 700;
   color: var(--color-brand);
-  background: rgba(121, 204, 228, 0.14);
-  border: 1px solid rgba(121, 204, 228, 0.40);
+  background: rgba(242, 106, 31, 0.16);
+  border: 1px solid rgba(242, 106, 31, 0.45);
   padding: .4em .9em;
   border-radius: 999px;
   margin-bottom: 1.25rem;
@@ -322,7 +325,7 @@ ul { padding-left: 1.25em; }
 .service-card__link:hover { text-decoration: none; }
 
 /* ---------- Why us ---------- */
-.why-us { padding: 5rem 0; background: linear-gradient(180deg, #eaf7fc 0%, #f6fbfd 100%); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.why-us { padding: 5rem 0; background: linear-gradient(180deg, #fdf3ec 0%, #faf8f6 100%); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .why-us-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -345,7 +348,7 @@ ul { padding-left: 1.25em; }
 .cta-band {
   padding: 5rem 0;
   text-align: center;
-  background: linear-gradient(145deg, var(--color-deep) 0%, #10415a 100%);
+  background: linear-gradient(145deg, var(--color-deep) 0%, #2b2422 100%);
   color: #fff;
 }
 .cta-band h2 { color: #fff; margin-bottom: .5rem; }
@@ -363,7 +366,7 @@ ul { padding-left: 1.25em; }
 .service-detail__media {
   aspect-ratio: 4/3;
   border-radius: var(--radius);
-  background: linear-gradient(135deg, var(--color-deep) 0%, #10415a 100%);
+  background: linear-gradient(135deg, var(--color-deep) 0%, #2b2422 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -506,8 +509,8 @@ ul { padding-left: 1.25em; }
   border-radius: 999px;
   margin-bottom: .5rem;
 }
-.service-card__price:hover { text-decoration: none; background: #c9e9f5; }
-.service-card__price--quote { color: var(--color-muted); background: #eef2f4; }
+.service-card__price:hover { text-decoration: none; background: #fbdcc6; }
+.service-card__price--quote { color: var(--color-muted); background: #f0ece9; }
 
 .service-detail__price {
   font-weight: 700;
@@ -594,7 +597,7 @@ ul { padding-left: 1.25em; }
 .price-cta {
   margin-top: 3rem;
   text-align: center;
-  background: linear-gradient(145deg, var(--color-deep) 0%, #10415a 100%);
+  background: linear-gradient(145deg, var(--color-deep) 0%, #2b2422 100%);
   color: #fff;
   border-radius: var(--radius);
   padding: 3rem 1.5rem;
@@ -705,7 +708,7 @@ ul { padding-left: 1.25em; }
 .work-lightbox__caption { color: rgba(255,255,255,.8); margin: 0; font-size: .92rem; }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--color-deep); color: #cfe3ec; padding: 4rem 0 1.75rem; margin-top: 3rem; }
+.site-footer { background: var(--color-deep); color: #e6ded8; padding: 4rem 0 1.75rem; margin-top: 3rem; }
 .site-footer a { color: #fff; }
 .site-footer p { color: #aaa; }
 .site-footer__inner {
@@ -814,7 +817,7 @@ ul { padding-left: 1.25em; }
   gap: 1.25rem;
   flex-wrap: wrap;
 }
-.site-footer__legal a { font-size: .82rem; color: #cfe3ec; }
+.site-footer__legal a { font-size: .82rem; color: #e6ded8; }
 
 @media (min-width: 600px) {
   .site-footer__bottom {

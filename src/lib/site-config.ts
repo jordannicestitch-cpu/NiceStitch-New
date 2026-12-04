@@ -3,7 +3,7 @@
 // they are left blank.
 export const siteConfig = {
   name: "Nice Stitch",
-  url: "https://www.nicestitchla.com",
+  url: "https://btstudiosla.com",
   phone: "(951) 775-6492",
   // Public contact email shown to visitors (separate from the
   // quote-notification inbox, which is the NOTIFY_EMAIL env var).

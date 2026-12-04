@@ -14,6 +14,23 @@ const nextConfig: NextConfig = {
         destination: "/:page",
         permanent: true,
       },
+
+      // The shop moved to btstudiosla.com. The old domain and the www of the
+      // new one both fold into the bare new domain, carrying path and query
+      // so a Stripe return URL still lands on the right page.
+      //
+      // Deliberately TEMPORARY (307), not permanent. A 308 is cached hard by
+      // browsers and is painful to walk back; this brand has already moved
+      // once, so the redirect stays reversible until the name has settled.
+      // Switch `permanent` to true once it has, for the SEO benefit.
+      ...["nicestitchla.com", "www.nicestitchla.com", "www.btstudiosla.com"].map(
+        (host) => ({
+          source: "/:path*",
+          has: [{ type: "host" as const, value: host }],
+          destination: "https://btstudiosla.com/:path*",
+          permanent: false,
+        }),
+      ),
     ];
   },
 };
