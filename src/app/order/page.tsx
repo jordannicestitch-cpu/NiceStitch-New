@@ -61,6 +61,13 @@ export default function OrderPage({ searchParams }: { searchParams: SearchParams
         </p>
 
         <p className="order-dtg-link">
+          Need <strong>digitizing</strong>?{" "}
+          <Link href="/order/digitizing">
+            Send your artwork and the size — $30, back the next working day →
+          </Link>
+        </p>
+
+        <p className="order-dtg-link">
           Ordering <strong>DTF transfers</strong>?{" "}
           <Link href="/order/dtf">
             Build your gang sheet — nest your designs and see the price as you

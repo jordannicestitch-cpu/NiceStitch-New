@@ -12,7 +12,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(work.length > 0 ? ["/gallery"] : []),
     // Likewise /order — listing a page that only says payment is switched off
     // would be worse than not listing it.
-    ...(stripeConfigured() ? ["/order", "/order/dtg", "/order/dtf"] : []),
+    ...(stripeConfigured()
+      ? ["/order", "/order/dtg", "/order/dtf", "/order/digitizing"]
+      : []),
     "/about",
     "/contact",
     "/quote",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { formatMoney } from "@/lib/catalog";
 import { SHEET_SIZES, SHEET_WIDTH_IN, priceFor } from "@/lib/gangsheet";
+import { DIGITIZING_PRICE } from "@/lib/digitizing";
 
 export const metadata: Metadata = {
   title: "Pricing | Nice Stitch",
@@ -38,6 +39,9 @@ export default function PricingPage() {
 
           <section className="price-card" id="price-embroidery">
             <h2>Embroidery</h2>
+            <p className="price-card__order">
+              <Link href="/order/digitizing">Order digitizing online →</Link>
+            </p>
             <table className="price-table">
               <thead>
                 <tr><th>Placement</th><th>1 to 24</th><th>25+</th></tr>
@@ -48,6 +52,13 @@ export default function PricingPage() {
               </tbody>
             </table>
             <p className="price-card__note">Price per piece. Final price depends on stitch count. Large or detailed logos are quoted per design.</p>
+            <h3 className="price-card__sub">Digitizing — artwork to a stitch file</h3>
+            <table className="price-table">
+              <tbody>
+                <tr><td>Per design, any artwork</td><td>{formatMoney(DIGITIZING_PRICE)}</td></tr>
+              </tbody>
+            </table>
+            <p className="price-card__note">Flat fee, one working day. A stitch file is made for one exact size, so each size is its own file.</p>
           </section>
 
           <section className="price-card" id="price-screen">

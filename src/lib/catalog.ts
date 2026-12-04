@@ -6,11 +6,13 @@
 // tampered request cannot change what Stripe charges.
 //
 // Services deliberately NOT sold online (they stay quote-only):
-//   - Embroidery  — price depends on stitch count
+//   - Embroidery stitching — price depends on stitch count. (Digitizing, the
+//     one-off charge for making the stitch file, IS sold: it is a flat fee.)
 //   - UV DTF      — no published price
 //   - Online store builds — quoted as a $800–$1,200 range, not a fixed price
 //   - Print on demand — "ask us"
 
+import { DIGITIZING_PRICE } from "./digitizing";
 import { SHEET_OPTIONS, SHEET_WIDTH_IN } from "./gangsheet";
 
 export type Money = number; // always integer cents
@@ -151,6 +153,14 @@ export const PRODUCTS: readonly Product[] = [
       SHEET_OPTIONS.map((o) => [o.id, { standard: o.price, bulk: null }]),
     ),
     note: "Priced per sheet at $10 a yard, $15 for rush. Gang as many designs as you can fit.",
+  },
+  {
+    kind: "fixed",
+    id: "digitizing",
+    name: "Embroidery digitizing",
+    blurb: "Your artwork turned into a stitch file, made for one exact size.",
+    price: DIGITIZING_PRICE,
+    note: "Flat fee per design, whatever the artwork. Ready the next working day.",
   },
   {
     kind: "fixed",

@@ -1331,3 +1331,50 @@ ul { padding-left: 1.25em; }
   border-color: var(--color-border);
 }
 .gang__size:disabled:hover { border-color: var(--color-border); }
+
+/* ---------- Digitizing order page ---------- */
+.digitizing-file {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .75rem .9rem;
+  margin-bottom: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.digitizing-file__thumb {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  flex-shrink: 0;
+}
+.digitizing-file__badge {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-brand-deep);
+  font-size: .7rem;
+  font-weight: 800;
+}
+.digitizing-file__name {
+  display: block;
+  font-weight: 700;
+  font-size: .88rem;
+  word-break: break-all;
+}
+.digitizing-file__size { font-size: .78rem; color: var(--color-muted); }
+
+.order-total__note {
+  margin: .6rem 0 0;
+  padding-top: .6rem;
+  border-top: 1.5px solid rgba(13, 13, 13, .12);
+  font-size: .85rem;
+  color: var(--color-muted);
+}

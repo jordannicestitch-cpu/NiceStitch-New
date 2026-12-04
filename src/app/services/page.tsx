@@ -134,7 +134,7 @@ const services: readonly ServiceDetail[] = [
     ),
     body: "Stitched logos and lettering for a clean, premium finish on hats, polos, jackets, and uniforms.",
     features: [
-      "Digitizing of your logo or artwork",
+      "Digitizing of your logo or artwork — $30, ordered online",
       "Hats, polos, jackets, bags, uniforms",
       "Durable, professional finish",
     ],
