@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { formatMoney } from "@/lib/catalog";
+import { SHEET_SIZES, SHEET_WIDTH_IN } from "@/lib/gangsheet";
 
 export const metadata: Metadata = {
   title: "Pricing | Nice Stitch",
@@ -85,16 +87,19 @@ export default function PricingPage() {
                 <tr><th>Sheet size</th><th>Price</th></tr>
               </thead>
               <tbody>
-                <tr><td>22&quot; x 144&quot; — 4 yards</td><td>$30</td></tr>
-                <tr><td>22&quot; x 180&quot; — 5 yards</td><td>$35</td></tr>
-                <tr><td>22&quot; x 216&quot; — 6 yards</td><td>$40</td></tr>
-                <tr><td>22&quot; x 252&quot; — 7 yards</td><td>$45</td></tr>
-                <tr><td>22&quot; x 288&quot; — 8 yards</td><td>$50</td></tr>
-                <tr><td>22&quot; x 324&quot; — 9 yards</td><td>$55</td></tr>
-                <tr><td>22&quot; x 360&quot; — 10 yards</td><td>$60</td></tr>
+                {/* Rendered from the catalog so the page can't fall out of
+                    step with what checkout actually charges. */}
+                {SHEET_SIZES.map((size) => (
+                  <tr key={size.id}>
+                    <td>
+                      {SHEET_WIDTH_IN}&quot; x {size.heightIn}&quot; — {size.yards} yards
+                    </td>
+                    <td>{formatMoney(size.price)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-            <p className="price-card__note">Priced per sheet — gang as many designs as you can fit onto it.</p>
+            <p className="price-card__note">$15 a yard, priced per sheet — gang as many designs as you can fit onto it.</p>
           </section>
 
           <section className="price-card" id="price-signs">

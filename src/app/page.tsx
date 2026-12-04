@@ -30,7 +30,7 @@ type ServiceCard = {
 const serviceCards: readonly ServiceCard[] = [
   {
     title: "DTF Transfers & Gangsheets",
-    price: "from $30 / sheet",
+    price: "from $60 / sheet",
     priceHref: "/pricing#price-dtf",
     isQuoted: false,
     description:

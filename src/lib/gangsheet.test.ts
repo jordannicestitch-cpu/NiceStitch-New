@@ -3,6 +3,7 @@ import {
   DEFAULT_MARGIN_IN,
   LARGEST_SHEET,
   MAX_SHEET_HEIGHT_IN,
+  PRICE_PER_YARD,
   SHEET_SIZES,
   SHEET_WIDTH_IN,
   SMALLEST_SHEET,
@@ -129,10 +130,21 @@ describe("the sheet sizes we sell", () => {
     }
   });
 
-  it("starts at $30 and climbs $5 a yard", () => {
-    expect(SMALLEST_SHEET.price).toBe(3000);
+  it("charges $15 a yard", () => {
+    expect(PRICE_PER_YARD).toBe(1500);
+  });
+
+  it("prices every sheet at the per-yard rate times its length", () => {
+    for (const size of SHEET_SIZES) {
+      expect(size.price).toBe(size.yards * PRICE_PER_YARD);
+    }
+  });
+
+  it("runs $60 at 4 yards up to $150 at 10", () => {
+    expect(SMALLEST_SHEET.price).toBe(6000);
+    expect(LARGEST_SHEET.price).toBe(15000);
     expect(SHEET_SIZES.map((s) => s.price)).toEqual([
-      3000, 3500, 4000, 4500, 5000, 5500, 6000,
+      6000, 7500, 9000, 10500, 12000, 13500, 15000,
     ]);
   });
 
@@ -185,11 +197,11 @@ describe("how much of the sheet gets used", () => {
 
 describe("pricing by the sheet", () => {
   it("charges the sheet price once for a single sheet", () => {
-    expect(priceSheets(SMALLEST_SHEET, 1).subtotal).toBe(3000);
+    expect(priceSheets(SMALLEST_SHEET, 1).subtotal).toBe(6000);
   });
 
   it("multiplies by the number of sheets, with no quantity break", () => {
-    expect(priceSheets(SMALLEST_SHEET, 10).subtotal).toBe(30000);
+    expect(priceSheets(SMALLEST_SHEET, 10).subtotal).toBe(60000);
   });
 
   it("treats a nonsense quantity as one sheet", () => {

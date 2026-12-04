@@ -55,28 +55,28 @@ describe("DTF pressed tiers", () => {
 });
 
 describe("DTF gang sheets priced by the sheet", () => {
-  it("charges $30 for the 4-yard sheet", () => {
+  it("charges $60 for the 4-yard sheet", () => {
     expect(
       total({ productId: "dtf_transfers", quantity: 1, option: "4yd" }),
-    ).toBe(3000);
+    ).toBe(6000);
   });
 
-  it("climbs $5 a yard up to $60 at 10 yards", () => {
+  it("charges $15 a yard, up to $150 at 10 yards", () => {
     expect(
       total({ productId: "dtf_transfers", quantity: 1, option: "7yd" }),
-    ).toBe(4500);
+    ).toBe(10500);
     expect(
       total({ productId: "dtf_transfers", quantity: 1, option: "10yd" }),
-    ).toBe(6000);
+    ).toBe(15000);
   });
 
   it("has no quantity break — three sheets cost three times one", () => {
     expect(
       total({ productId: "dtf_transfers", quantity: 3, option: "5yd" }),
-    ).toBe(3 * 3500);
+    ).toBe(3 * 7500);
     expect(
       total({ productId: "dtf_transfers", quantity: 30, option: "5yd" }),
-    ).toBe(30 * 3500);
+    ).toBe(30 * 7500);
   });
 
   it("refuses a sheet size we don't stock", () => {

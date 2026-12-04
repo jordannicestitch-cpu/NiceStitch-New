@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GangSheetBuilder } from "./_components/GangSheetBuilder";
 import { stripeConfigured, stripeIsLiveMode } from "@/lib/stripe";
-import { SHEET_WIDTH_IN } from "@/lib/gangsheet";
+import { formatMoney } from "@/lib/catalog";
+import {
+  LARGEST_SHEET,
+  SHEET_WIDTH_IN,
+  SMALLEST_SHEET,
+} from "@/lib/gangsheet";
 
 export const metadata: Metadata = {
   title: 'Build a DTF Gang Sheet — 22" Wide, Priced by the Inch | Nice Stitch',
   description:
-    'Build your own DTF gang sheet in the browser. 22" wide sheets from 4 to 10 yards, $30 to $60. One flat price per sheet — gang as many designs onto it as you can fit.',
+    'Build your own DTF gang sheet in the browser. 22" wide sheets from 4 to 10 yards at $15 a yard, $60 to $150. One flat price per sheet — gang as many designs onto it as you can fit.',
 };
 
 export default function DtfOrderPage() {
@@ -27,9 +32,10 @@ export default function DtfOrderPage() {
           <div>
             <h1>Build Your Own DTF Gang Sheet</h1>
             <p className="product-price">
-              <strong>$30</strong> per sheet
+              <strong>{formatMoney(SMALLEST_SHEET.price)}</strong> per sheet
               <span className="product-price__alt">
-                4 yards to 10 yards · up to $60
+                $15 a yard · {SMALLEST_SHEET.yards} to {LARGEST_SHEET.yards}{" "}
+                yards, up to {formatMoney(LARGEST_SHEET.price)}
               </span>
             </p>
           </div>
@@ -71,9 +77,11 @@ export default function DtfOrderPage() {
           <h2>How the price works</h2>
           <p>
             You buy a whole sheet. The film is {SHEET_WIDTH_IN}&quot; wide and
-            comes in fixed lengths from 4 yards ($30) to 10 yards ($60), going
-            up $5 a yard — and the price is the same whether you put one design
-            on it or a hundred. So it pays to fill the sheet: pack your designs
+            costs $15 a yard, in fixed lengths from {SMALLEST_SHEET.yards}{" "}
+            yards ({formatMoney(SMALLEST_SHEET.price)}) to{" "}
+            {LARGEST_SHEET.yards} yards ({formatMoney(LARGEST_SHEET.price)}) —
+            and the price is the same whether you put one design on it or a
+            hundred. So it pays to fill the sheet: pack your designs
             in, add the extra sizes you know you&apos;ll want, and use the{" "}
             <strong>Auto-nest</strong> button to squeeze them together. The bar
             under the sheet shows how much room you have left.

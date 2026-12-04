@@ -1,36 +1,53 @@
 // Gang sheet builder — shared by the DTF page (browser) and /api/checkout.
 //
 // The shop prints transfers on 22"-wide film, sold as whole sheets in fixed
-// lengths from 4 to 10 yards. The price depends only on which sheet you buy,
+// lengths from 4 to 10 yards at a flat rate per yard. The price depends only
+// on which sheet you buy,
 // so nesting tightly doesn't lower the price — it decides how much you can fit
 // on the sheet you bought, and whether you need the next size up.
 
 export const SHEET_WIDTH_IN = 22;
 
-/** The sheet lengths we stock, shortest first. Prices are per whole sheet. */
-export const SHEET_SIZES = [
-  { id: "4yd", yards: 4, heightIn: 144, price: 3000 },
-  { id: "5yd", yards: 5, heightIn: 180, price: 3500 },
-  { id: "6yd", yards: 6, heightIn: 216, price: 4000 },
-  { id: "7yd", yards: 7, heightIn: 252, price: 4500 },
-  { id: "8yd", yards: 8, heightIn: 288, price: 5000 },
-  { id: "9yd", yards: 9, heightIn: 324, price: 5500 },
-  { id: "10yd", yards: 10, heightIn: 360, price: 6000 },
-] as const;
+/** Transfers are sold by the yard. Every sheet price derives from this. */
+export const PRICE_PER_YARD = 1500; // cents
 
-export type SheetSize = (typeof SHEET_SIZES)[number];
-export type SheetSizeId = SheetSize["id"];
+export const INCHES_PER_YARD = 36;
 
-/** Named so lookups have a fallback the type checker can see. */
-export const SMALLEST_SHEET: SheetSize = {
-  id: "4yd",
-  yards: 4,
-  heightIn: 144,
-  price: 3000,
+/** The sheet lengths we stock, shortest first. */
+export const YARD_LENGTHS = [4, 5, 6, 7, 8, 9, 10] as const;
+
+export type SheetSizeId = `${(typeof YARD_LENGTHS)[number]}yd`;
+
+export type SheetSize = {
+  readonly id: SheetSizeId;
+  readonly yards: number;
+  readonly heightIn: number;
+  readonly price: number;
 };
 
+/**
+ * One source for the whole ladder, so the per-yard rate can never drift out
+ * of step with the prices the way a hand-typed table does.
+ */
+export const SHEET_SIZES: readonly SheetSize[] = YARD_LENGTHS.map((yards) => ({
+  id: `${yards}yd` as SheetSizeId,
+  yards,
+  heightIn: yards * INCHES_PER_YARD,
+  price: yards * PRICE_PER_YARD,
+}));
+
+// Named so lookups have a fallback the type checker can see.
+const FALLBACK_SHEET: SheetSize = {
+  id: "4yd",
+  yards: 4,
+  heightIn: 4 * INCHES_PER_YARD,
+  price: 4 * PRICE_PER_YARD,
+};
+
+export const SMALLEST_SHEET: SheetSize = SHEET_SIZES[0] ?? FALLBACK_SHEET;
+
 export const LARGEST_SHEET: SheetSize =
-  SHEET_SIZES[SHEET_SIZES.length - 1] ?? SMALLEST_SHEET;
+  SHEET_SIZES[SHEET_SIZES.length - 1] ?? FALLBACK_SHEET;
 
 /** Nothing can be taller than the longest sheet we sell. */
 export const MAX_SHEET_HEIGHT_IN = LARGEST_SHEET.heightIn;

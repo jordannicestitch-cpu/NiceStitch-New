@@ -11,6 +11,8 @@
 //   - Online store builds — quoted as a $800–$1,200 range, not a fixed price
 //   - Print on demand — "ask us"
 
+import { SHEET_SIZES, SHEET_WIDTH_IN } from "./gangsheet";
+
 export type Money = number; // always integer cents
 
 /** Everything on the site is priced in USD. */
@@ -24,18 +26,11 @@ export const CURRENCY = "usd";
 export const SCREEN_PRINT_MIN_QTY = 12;
 
 /**
- * DTF gang sheets are sold as whole 22"-wide sheets in fixed lengths. Prices
- * are per sheet, rising $5 a yard from the 4-yard sheet.
+ * DTF gang sheets are sold as whole 22"-wide sheets in fixed lengths, priced
+ * at a flat rate per yard. The ladder lives in gangsheet.ts and is imported
+ * rather than restated here — two copies of a price table is how the per-yard
+ * rate drifts without anyone noticing.
  */
-const DTF_SHEET_PRICES: Readonly<Record<string, Money>> = {
-  "4yd": 3000,
-  "5yd": 3500,
-  "6yd": 4000,
-  "7yd": 4500,
-  "8yd": 5000,
-  "9yd": 5500,
-  "10yd": 6000,
-};
 
 /** The quantity at which per-piece apparel pricing drops to the bulk tier. */
 const BULK_TIER_MIN_QTY = 25;
@@ -141,25 +136,17 @@ export const PRODUCTS: readonly Product[] = [
     blurb: "Ready-to-press transfers. Gang your designs onto one sheet.",
     option: {
       label: "Sheet size",
-      choices: [
-        { value: "4yd", label: '22" x 144" (4 yards)' },
-        { value: "5yd", label: '22" x 180" (5 yards)' },
-        { value: "6yd", label: '22" x 216" (6 yards)' },
-        { value: "7yd", label: '22" x 252" (7 yards)' },
-        { value: "8yd", label: '22" x 288" (8 yards)' },
-        { value: "9yd", label: '22" x 324" (9 yards)' },
-        { value: "10yd", label: '22" x 360" (10 yards)' },
-      ],
+      choices: SHEET_SIZES.map((size) => ({
+        value: size.id,
+        label: `${SHEET_WIDTH_IN}" x ${size.heightIn}" (${size.yards} yards)`,
+      })),
     },
     minQty: 1,
     unitNoun: "sheet",
     // Sold by the sheet, so there is no quantity break — ten sheets cost ten
     // times one sheet.
     rates: Object.fromEntries(
-      Object.entries(DTF_SHEET_PRICES).map(([id, price]) => [
-        id,
-        { standard: price, bulk: null },
-      ]),
+      SHEET_SIZES.map((size) => [size.id, { standard: size.price, bulk: null }]),
     ),
     note: "Priced per sheet. Gang as many designs as you can fit.",
   },
