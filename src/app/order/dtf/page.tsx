@@ -7,12 +7,13 @@ import {
   LARGEST_SHEET,
   SHEET_WIDTH_IN,
   SMALLEST_SHEET,
+  priceFor,
 } from "@/lib/gangsheet";
 
 export const metadata: Metadata = {
   title: 'Build a DTF Gang Sheet — 22" Wide, Priced by the Inch | Nice Stitch',
   description:
-    'Build your own DTF gang sheet in the browser. 22" wide sheets from 4 to 10 yards at $15 a yard, $60 to $150. One flat price per sheet — gang as many designs onto it as you can fit.',
+    'Build your own DTF gang sheet in the browser. 22" wide sheets from 4 to 10 yards at $10 a yard, or $15 a yard for rush. One flat price per sheet — gang as many designs onto it as you can fit.',
 };
 
 export default function DtfOrderPage() {
@@ -32,10 +33,11 @@ export default function DtfOrderPage() {
           <div>
             <h1>Build Your Own DTF Gang Sheet</h1>
             <p className="product-price">
-              <strong>{formatMoney(SMALLEST_SHEET.price)}</strong> per sheet
+              <strong>{formatMoney(priceFor(SMALLEST_SHEET, "standard"))}</strong>{" "}
+              per sheet
               <span className="product-price__alt">
-                $15 a yard · {SMALLEST_SHEET.yards} to {LARGEST_SHEET.yards}{" "}
-                yards, up to {formatMoney(LARGEST_SHEET.price)}
+                $10 a yard · $15 a yard rush · {SMALLEST_SHEET.yards} to{" "}
+                {LARGEST_SHEET.yards} yards
               </span>
             </p>
           </div>
@@ -77,11 +79,12 @@ export default function DtfOrderPage() {
           <h2>How the price works</h2>
           <p>
             You buy a whole sheet. The film is {SHEET_WIDTH_IN}&quot; wide and
-            costs $15 a yard, in fixed lengths from {SMALLEST_SHEET.yards}{" "}
-            yards ({formatMoney(SMALLEST_SHEET.price)}) to{" "}
-            {LARGEST_SHEET.yards} yards ({formatMoney(LARGEST_SHEET.price)}) —
-            and the price is the same whether you put one design on it or a
-            hundred. So it pays to fill the sheet: pack your designs
+            costs $10 a yard — or $15 a yard if you need it rushed — in fixed
+            lengths from {SMALLEST_SHEET.yards} yards (
+            {formatMoney(priceFor(SMALLEST_SHEET, "standard"))}) to{" "}
+            {LARGEST_SHEET.yards} yards (
+            {formatMoney(priceFor(LARGEST_SHEET, "standard"))}) — and the
+            price is the same whether you put one design on it or a hundred. So it pays to fill the sheet: pack your designs
             in, add the extra sizes you know you&apos;ll want, and use the{" "}
             <strong>Auto-nest</strong> button to squeeze them together. The bar
             under the sheet shows how much room you have left.

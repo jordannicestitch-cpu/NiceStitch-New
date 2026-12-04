@@ -55,35 +55,44 @@ describe("DTF pressed tiers", () => {
 });
 
 describe("DTF gang sheets priced by the sheet", () => {
-  it("charges $60 for the 4-yard sheet", () => {
+  it("charges $40 for the 4-yard sheet", () => {
     expect(
-      total({ productId: "dtf_transfers", quantity: 1, option: "4yd" }),
-    ).toBe(6000);
+      total({ productId: "dtf_transfers", quantity: 1, option: "4yd_standard" }),
+    ).toBe(4000);
   });
 
-  it("charges $15 a yard, up to $150 at 10 yards", () => {
+  it("charges $10 a yard, up to $100 at 10 yards", () => {
     expect(
-      total({ productId: "dtf_transfers", quantity: 1, option: "7yd" }),
-    ).toBe(10500);
+      total({ productId: "dtf_transfers", quantity: 1, option: "7yd_standard" }),
+    ).toBe(7000);
     expect(
-      total({ productId: "dtf_transfers", quantity: 1, option: "10yd" }),
+      total({ productId: "dtf_transfers", quantity: 1, option: "10yd_standard" }),
+    ).toBe(10000);
+  });
+
+  it("charges $15 a yard for rush", () => {
+    expect(
+      total({ productId: "dtf_transfers", quantity: 1, option: "4yd_rush" }),
+    ).toBe(6000);
+    expect(
+      total({ productId: "dtf_transfers", quantity: 1, option: "10yd_rush" }),
     ).toBe(15000);
   });
 
   it("has no quantity break — three sheets cost three times one", () => {
     expect(
-      total({ productId: "dtf_transfers", quantity: 3, option: "5yd" }),
-    ).toBe(3 * 7500);
+      total({ productId: "dtf_transfers", quantity: 3, option: "5yd_standard" }),
+    ).toBe(3 * 5000);
     expect(
-      total({ productId: "dtf_transfers", quantity: 30, option: "5yd" }),
-    ).toBe(30 * 7500);
+      total({ productId: "dtf_transfers", quantity: 30, option: "5yd_standard" }),
+    ).toBe(30 * 5000);
   });
 
   it("refuses a sheet size we don't stock", () => {
     const result = priceSelection({
       productId: "dtf_transfers",
       quantity: 1,
-      option: "3yd",
+      option: "3yd_standard",
     });
     expect(result.ok).toBe(false);
   });
@@ -97,7 +106,7 @@ describe("DTF gang sheets priced by the sheet", () => {
     const result = priceSelection({
       productId: "dtf_transfers",
       quantity: 2,
-      option: "4yd",
+      option: "4yd_standard",
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;

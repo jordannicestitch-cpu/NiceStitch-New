@@ -11,7 +11,7 @@
 //   - Online store builds — quoted as a $800–$1,200 range, not a fixed price
 //   - Print on demand — "ask us"
 
-import { SHEET_SIZES, SHEET_WIDTH_IN } from "./gangsheet";
+import { SHEET_OPTIONS, SHEET_WIDTH_IN } from "./gangsheet";
 
 export type Money = number; // always integer cents
 
@@ -27,9 +27,9 @@ export const SCREEN_PRINT_MIN_QTY = 12;
 
 /**
  * DTF gang sheets are sold as whole 22"-wide sheets in fixed lengths, priced
- * at a flat rate per yard. The ladder lives in gangsheet.ts and is imported
- * rather than restated here — two copies of a price table is how the per-yard
- * rate drifts without anyone noticing.
+ * at a flat rate per yard — $10 standard, $15 rush. The ladder lives in
+ * gangsheet.ts and is imported rather than restated here — two copies of a
+ * price table is how the per-yard rate drifts without anyone noticing.
  */
 
 /** The quantity at which per-piece apparel pricing drops to the bulk tier. */
@@ -135,10 +135,12 @@ export const PRODUCTS: readonly Product[] = [
     name: "DTF Transfers — 22\" gang sheets",
     blurb: "Ready-to-press transfers. Gang your designs onto one sheet.",
     option: {
-      label: "Sheet size",
-      choices: SHEET_SIZES.map((size) => ({
-        value: size.id,
-        label: `${SHEET_WIDTH_IN}" x ${size.heightIn}" (${size.yards} yards)`,
+      label: "Sheet size and turnaround",
+      // One choice per size-and-turnaround pair, so the amount charged is
+      // fixed by the option id alone.
+      choices: SHEET_OPTIONS.map((o) => ({
+        value: o.id,
+        label: `${SHEET_WIDTH_IN}" x ${o.size.heightIn}" (${o.size.yards} yards) — ${o.turnaroundLabel}`,
       })),
     },
     minQty: 1,
@@ -146,9 +148,9 @@ export const PRODUCTS: readonly Product[] = [
     // Sold by the sheet, so there is no quantity break — ten sheets cost ten
     // times one sheet.
     rates: Object.fromEntries(
-      SHEET_SIZES.map((size) => [size.id, { standard: size.price, bulk: null }]),
+      SHEET_OPTIONS.map((o) => [o.id, { standard: o.price, bulk: null }]),
     ),
-    note: "Priced per sheet. Gang as many designs as you can fit.",
+    note: "Priced per sheet at $10 a yard, $15 for rush. Gang as many designs as you can fit.",
   },
   {
     kind: "fixed",

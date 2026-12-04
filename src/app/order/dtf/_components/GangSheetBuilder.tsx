@@ -6,18 +6,23 @@ import { formatMoney } from "@/lib/catalog";
 import {
   DEFAULT_MARGIN_IN,
   LARGEST_SHEET,
+  DEFAULT_TURNAROUND,
   SHEET_SIZES,
   SHEET_WIDTH_IN,
   SMALLEST_SHEET,
+  TURNAROUNDS,
   autoNest,
   dpiBand,
   dpiFor,
   heightOf,
+  priceFor,
   priceSheets,
+  sheetOptionId,
   sheetSizeById,
   smallestSheetFor,
   type Placement,
   type SheetSizeId,
+  type TurnaroundId,
 } from "@/lib/gangsheet";
 
 // Each file is capped so a full sheet of designs still fits inside Vercel's
@@ -47,6 +52,7 @@ export function GangSheetBuilder() {
   // so their arrangement isn't thrown away on the next re-render.
   const [manual, setManual] = useState<readonly Placement[] | null>(null);
   const [sizeId, setSizeId] = useState<SheetSizeId>(SMALLEST_SHEET.id);
+  const [turnaround, setTurnaround] = useState<TurnaroundId>(DEFAULT_TURNAROUND);
   const [sheets, setSheets] = useState(1);
   const [marginIn, setMarginIn] = useState(DEFAULT_MARGIN_IN);
   const [rightsOk, setRightsOk] = useState(false);
@@ -78,7 +84,7 @@ export function GangSheetBuilder() {
 
   const placements = manual ?? nested.placements;
   const usedHeightIn = heightOf(placements, marginIn);
-  const price = priceSheets(size, sheets);
+  const price = priceSheets(size, turnaround, sheets);
   const tooWide = nested.tooWide;
 
   const remainingIn = Math.max(0, size.heightIn - usedHeightIn);
@@ -205,7 +211,7 @@ export function GangSheetBuilder() {
 
     const detail = [
       `DTF gang sheet — ${SHEET_WIDTH_IN}" x ${size.heightIn}" (${size.yards} yards)`,
-      `${sheets} sheet${sheets === 1 ? "" : "s"} at ${formatMoney(size.price)} each`,
+      `${sheets} sheet${sheets === 1 ? "" : "s"} at ${formatMoney(price.unit)} each (${turnaround === "rush" ? "rush" : "standard"})`,
       `${placements.length} piece${placements.length === 1 ? "" : "s"} from ${uploads.length} design${uploads.length === 1 ? "" : "s"}`,
       `Artwork uses ${Math.ceil(usedHeightIn)}" of the ${size.heightIn}" sheet`,
       `Gap between designs: ${marginIn}"`,
@@ -241,7 +247,7 @@ export function GangSheetBuilder() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId: "dtf_transfers",
-          option: size.id,
+          option: sheetOptionId(size.id, turnaround),
           quantity: sheets,
           notes: detail.slice(0, 500),
         }),
@@ -432,7 +438,7 @@ export function GangSheetBuilder() {
                 </span>
                 <span className="gang__size-yards">{option.yards} yards</span>
                 <span className="gang__size-price">
-                  {formatMoney(option.price)}
+                  {formatMoney(priceFor(option, turnaround))}
                 </span>
               </button>
             ))}
@@ -441,14 +447,40 @@ export function GangSheetBuilder() {
             <p className="gang__upsize">
               Your designs need the {neededSize.yards}-yard sheet.{" "}
               <button type="button" onClick={() => setSizeId(neededSize.id)}>
-                Switch to {formatMoney(neededSize.price)}
+                Switch to {formatMoney(priceFor(neededSize, turnaround))}
               </button>
             </p>
           ) : null}
         </fieldset>
 
+        <fieldset className="gang__sizes">
+          <legend>3. Turnaround</legend>
+          <div className="gang__turn">
+            {TURNAROUNDS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className={`gang__size${option.id === turnaround ? " is-active" : ""}`}
+                aria-pressed={option.id === turnaround}
+                onClick={() => setTurnaround(option.id)}
+              >
+                <span className="gang__size-dim">{option.label}</span>
+                <span className="gang__size-yards">
+                  {formatMoney(option.perYard)} a yard
+                </span>
+                <span className="gang__size-price">
+                  {formatMoney(size.yards * option.perYard)}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="quote-form__help">
+            We&apos;ll confirm the exact date with you before printing.
+          </p>
+        </fieldset>
+
         <div className="quote-form__row">
-          <label htmlFor="GangSheets">3. How many of this sheet?</label>
+          <label htmlFor="GangSheets">4. How many of this sheet?</label>
           <input
             id="GangSheets"
             type="number"
@@ -498,6 +530,7 @@ export function GangSheetBuilder() {
             <li>
               <span>
                 {size.yards}-yard sheet
+                {turnaround === "rush" ? " (rush)" : ""}
                 {sheets > 1 ? ` × ${sheets}` : ""}
               </span>
               <span>{formatMoney(price.subtotal)}</span>

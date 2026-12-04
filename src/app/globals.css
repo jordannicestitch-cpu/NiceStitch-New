@@ -1317,3 +1317,10 @@ ul { padding-left: 1.25em; }
   color: var(--color-muted);
   text-align: center;
 }
+
+/* Turnaround picker — same cards as the sizes, two across. */
+.gang__turn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+}

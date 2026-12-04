@@ -3,7 +3,8 @@ import {
   DEFAULT_MARGIN_IN,
   LARGEST_SHEET,
   MAX_SHEET_HEIGHT_IN,
-  PRICE_PER_YARD,
+  RATES_PER_YARD,
+  priceFor,
   SHEET_SIZES,
   SHEET_WIDTH_IN,
   SMALLEST_SHEET,
@@ -130,22 +131,36 @@ describe("the sheet sizes we sell", () => {
     }
   });
 
-  it("charges $15 a yard", () => {
-    expect(PRICE_PER_YARD).toBe(1500);
+  it("charges $10 a yard standard and $15 rush", () => {
+    expect(RATES_PER_YARD.standard).toBe(1000);
+    expect(RATES_PER_YARD.rush).toBe(1500);
   });
 
   it("prices every sheet at the per-yard rate times its length", () => {
     for (const size of SHEET_SIZES) {
-      expect(size.price).toBe(size.yards * PRICE_PER_YARD);
+      expect(priceFor(size, "standard")).toBe(size.yards * 1000);
+      expect(priceFor(size, "rush")).toBe(size.yards * 1500);
     }
   });
 
-  it("runs $60 at 4 yards up to $150 at 10", () => {
-    expect(SMALLEST_SHEET.price).toBe(6000);
-    expect(LARGEST_SHEET.price).toBe(15000);
-    expect(SHEET_SIZES.map((s) => s.price)).toEqual([
+  it("runs $40 at 4 yards up to $100 at 10, standard", () => {
+    expect(SHEET_SIZES.map((s) => priceFor(s, "standard"))).toEqual([
+      4000, 5000, 6000, 7000, 8000, 9000, 10000,
+    ]);
+  });
+
+  it("runs $60 at 4 yards up to $150 at 10, rush", () => {
+    expect(SHEET_SIZES.map((s) => priceFor(s, "rush"))).toEqual([
       6000, 7500, 9000, 10500, 12000, 13500, 15000,
     ]);
+  });
+
+  it("always charges more to rush the same sheet", () => {
+    for (const size of SHEET_SIZES) {
+      expect(priceFor(size, "rush")).toBeGreaterThan(
+        priceFor(size, "standard"),
+      );
+    }
   });
 
   it("caps the sheet at the longest one we sell", () => {
@@ -197,21 +212,25 @@ describe("how much of the sheet gets used", () => {
 
 describe("pricing by the sheet", () => {
   it("charges the sheet price once for a single sheet", () => {
-    expect(priceSheets(SMALLEST_SHEET, 1).subtotal).toBe(6000);
+    expect(priceSheets(SMALLEST_SHEET, "standard", 1).subtotal).toBe(4000);
   });
 
   it("multiplies by the number of sheets, with no quantity break", () => {
-    expect(priceSheets(SMALLEST_SHEET, 10).subtotal).toBe(60000);
+    expect(priceSheets(SMALLEST_SHEET, "standard", 10).subtotal).toBe(40000);
+  });
+
+  it("carries the rush rate through to the subtotal", () => {
+    expect(priceSheets(SMALLEST_SHEET, "rush", 3).subtotal).toBe(3 * 6000);
   });
 
   it("treats a nonsense quantity as one sheet", () => {
-    expect(priceSheets(SMALLEST_SHEET, 0).quantity).toBe(1);
-    expect(priceSheets(SMALLEST_SHEET, -4).quantity).toBe(1);
+    expect(priceSheets(SMALLEST_SHEET, "standard", 0).quantity).toBe(1);
+    expect(priceSheets(SMALLEST_SHEET, "standard", -4).quantity).toBe(1);
   });
 
   it("costs more for a longer sheet", () => {
-    expect(priceSheets(LARGEST_SHEET, 1).subtotal).toBeGreaterThan(
-      priceSheets(SMALLEST_SHEET, 1).subtotal,
+    expect(priceSheets(LARGEST_SHEET, "standard", 1).subtotal).toBeGreaterThan(
+      priceSheets(SMALLEST_SHEET, "standard", 1).subtotal,
     );
   });
 });

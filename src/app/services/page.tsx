@@ -39,7 +39,7 @@ const services: readonly ServiceDetail[] = [
     isQuoted: false,
     price: (
       <Link href="/order/dtf">
-        Gang sheets from $60 — build yours online →
+        Gang sheets from $40 — build yours online →
       </Link>
     ),
     body: "Direct-to-film transfers, ready to press onto almost any fabric. Sheets are 22\" wide in lengths from 4 to 10 yards — gang as many designs as you can fit onto one, and the price stays the same.",

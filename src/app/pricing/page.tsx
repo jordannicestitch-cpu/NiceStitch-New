@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatMoney } from "@/lib/catalog";
-import { SHEET_SIZES, SHEET_WIDTH_IN } from "@/lib/gangsheet";
+import { SHEET_SIZES, SHEET_WIDTH_IN, priceFor } from "@/lib/gangsheet";
 
 export const metadata: Metadata = {
   title: "Pricing | Nice Stitch",
@@ -84,7 +84,7 @@ export default function PricingPage() {
             <h3 className="price-card__sub">Transfers only — 22&quot; gang sheets</h3>
             <table className="price-table">
               <thead>
-                <tr><th>Sheet size</th><th>Price</th></tr>
+                <tr><th>Sheet size</th><th>Standard</th><th>Rush</th></tr>
               </thead>
               <tbody>
                 {/* Rendered from the catalog so the page can't fall out of
@@ -94,12 +94,13 @@ export default function PricingPage() {
                     <td>
                       {SHEET_WIDTH_IN}&quot; x {size.heightIn}&quot; — {size.yards} yards
                     </td>
-                    <td>{formatMoney(size.price)}</td>
+                    <td>{formatMoney(priceFor(size, "standard"))}</td>
+                    <td>{formatMoney(priceFor(size, "rush"))}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="price-card__note">$15 a yard, priced per sheet — gang as many designs as you can fit onto it.</p>
+            <p className="price-card__note">$10 a yard, or $15 a yard for rush. Priced per sheet — gang as many designs as you can fit onto it.</p>
           </section>
 
           <section className="price-card" id="price-signs">

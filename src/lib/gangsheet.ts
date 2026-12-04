@@ -1,15 +1,34 @@
 // Gang sheet builder — shared by the DTF page (browser) and /api/checkout.
 //
 // The shop prints transfers on 22"-wide film, sold as whole sheets in fixed
-// lengths from 4 to 10 yards at a flat rate per yard. The price depends only
-// on which sheet you buy,
+// lengths from 4 to 10 yards at a flat rate per yard ($10 standard, $15 rush).
+// The price depends only on which sheet you buy and how fast you need it,
 // so nesting tightly doesn't lower the price — it decides how much you can fit
 // on the sheet you bought, and whether you need the next size up.
 
 export const SHEET_WIDTH_IN = 22;
 
-/** Transfers are sold by the yard. Every sheet price derives from this. */
-export const PRICE_PER_YARD = 1500; // cents
+/**
+ * Transfers are sold by the yard, at one of two rates depending on how fast
+ * the customer needs them. Every sheet price derives from these.
+ */
+export const RATES_PER_YARD = {
+  standard: 1000,
+  rush: 1500,
+} as const; // cents
+
+export type TurnaroundId = keyof typeof RATES_PER_YARD;
+
+export const TURNAROUNDS: readonly {
+  readonly id: TurnaroundId;
+  readonly label: string;
+  readonly perYard: number;
+}[] = [
+  { id: "standard", label: "Standard", perYard: RATES_PER_YARD.standard },
+  { id: "rush", label: "Rush", perYard: RATES_PER_YARD.rush },
+];
+
+export const DEFAULT_TURNAROUND: TurnaroundId = "standard";
 
 export const INCHES_PER_YARD = 36;
 
@@ -22,26 +41,53 @@ export type SheetSize = {
   readonly id: SheetSizeId;
   readonly yards: number;
   readonly heightIn: number;
-  readonly price: number;
 };
 
 /**
  * One source for the whole ladder, so the per-yard rate can never drift out
- * of step with the prices the way a hand-typed table does.
+ * of step with the prices the way a hand-typed table does. Price is computed
+ * from the rate rather than stored, so there is nothing to keep in sync.
  */
 export const SHEET_SIZES: readonly SheetSize[] = YARD_LENGTHS.map((yards) => ({
   id: `${yards}yd` as SheetSizeId,
   yards,
   heightIn: yards * INCHES_PER_YARD,
-  price: yards * PRICE_PER_YARD,
 }));
+
+export function priceFor(size: SheetSize, turnaround: TurnaroundId): number {
+  return size.yards * RATES_PER_YARD[turnaround];
+}
+
+/** The id checkout stores for a size-and-turnaround pair, e.g. "6yd_rush". */
+export function sheetOptionId(
+  sizeId: SheetSizeId,
+  turnaround: TurnaroundId,
+): string {
+  return `${sizeId}_${turnaround}`;
+}
+
+/** Every sellable combination, used to build the catalog's option list. */
+export const SHEET_OPTIONS: readonly {
+  readonly id: string;
+  readonly size: SheetSize;
+  readonly turnaround: TurnaroundId;
+  readonly turnaroundLabel: string;
+  readonly price: number;
+}[] = SHEET_SIZES.flatMap((size) =>
+  TURNAROUNDS.map((t) => ({
+    id: sheetOptionId(size.id, t.id),
+    size,
+    turnaround: t.id,
+    turnaroundLabel: t.label,
+    price: priceFor(size, t.id),
+  })),
+);
 
 // Named so lookups have a fallback the type checker can see.
 const FALLBACK_SHEET: SheetSize = {
   id: "4yd",
   yards: 4,
   heightIn: 4 * INCHES_PER_YARD,
-  price: 4 * PRICE_PER_YARD,
 };
 
 export const SMALLEST_SHEET: SheetSize = SHEET_SIZES[0] ?? FALLBACK_SHEET;
@@ -200,13 +246,14 @@ export function heightOf(
 // builder can show a live total without round-tripping to the server; the
 // server still recomputes the amount before charging.
 
-export function priceSheets(size: SheetSize, quantity: number): {
-  unit: number;
-  quantity: number;
-  subtotal: number;
-} {
+export function priceSheets(
+  size: SheetSize,
+  turnaround: TurnaroundId,
+  quantity: number,
+): { unit: number; quantity: number; subtotal: number } {
   const qty = Math.max(1, Math.floor(quantity));
-  return { unit: size.price, quantity: qty, subtotal: size.price * qty };
+  const unit = priceFor(size, turnaround);
+  return { unit, quantity: qty, subtotal: unit * qty };
 }
 
 function round3(n: number): number {
