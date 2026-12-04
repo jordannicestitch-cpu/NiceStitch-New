@@ -66,6 +66,9 @@ export default function PricingPage() {
 
           <section className="price-card" id="price-dtf">
             <h2>DTF Printing</h2>
+            <p className="price-card__order">
+              <Link href="/order/dtf">Build a gang sheet online →</Link>
+            </p>
             <h3 className="price-card__sub">Pressed on your shirt</h3>
             <table className="price-table">
               <thead>
@@ -78,12 +81,20 @@ export default function PricingPage() {
             </table>
             <h3 className="price-card__sub">Transfers only — 22&quot; gang sheets</h3>
             <table className="price-table">
+              <thead>
+                <tr><th>Sheet size</th><th>Price</th></tr>
+              </thead>
               <tbody>
-                <tr><td>Per inch of height</td><td>$0.90</td></tr>
-                <tr><td>5+ yards, per inch</td><td>$0.75</td></tr>
+                <tr><td>22&quot; x 144&quot; — 4 yards</td><td>$30</td></tr>
+                <tr><td>22&quot; x 180&quot; — 5 yards</td><td>$35</td></tr>
+                <tr><td>22&quot; x 216&quot; — 6 yards</td><td>$40</td></tr>
+                <tr><td>22&quot; x 252&quot; — 7 yards</td><td>$45</td></tr>
+                <tr><td>22&quot; x 288&quot; — 8 yards</td><td>$50</td></tr>
+                <tr><td>22&quot; x 324&quot; — 9 yards</td><td>$55</td></tr>
+                <tr><td>22&quot; x 360&quot; — 10 yards</td><td>$60</td></tr>
               </tbody>
             </table>
-            <p className="price-card__note">$10 minimum on transfer orders.</p>
+            <p className="price-card__note">Priced per sheet — gang as many designs as you can fit onto it.</p>
           </section>
 
           <section className="price-card" id="price-signs">

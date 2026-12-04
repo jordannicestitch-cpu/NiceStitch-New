@@ -23,9 +23,19 @@ export const CURRENCY = "usd";
  */
 export const SCREEN_PRINT_MIN_QTY = 12;
 
-/** DTF gang sheets are billed per inch of height; 5+ yards earns the lower rate. */
-const DTF_TRANSFER_BULK_THRESHOLD_INCHES = 5 * 36; // 5 yards
-const DTF_TRANSFER_MIN_CHARGE: Money = 1000; // "$10 minimum on transfer orders"
+/**
+ * DTF gang sheets are sold as whole 22"-wide sheets in fixed lengths. Prices
+ * are per sheet, rising $5 a yard from the 4-yard sheet.
+ */
+const DTF_SHEET_PRICES: Readonly<Record<string, Money>> = {
+  "4yd": 3000,
+  "5yd": 3500,
+  "6yd": 4000,
+  "7yd": 4500,
+  "8yd": 5000,
+  "9yd": 5500,
+  "10yd": 6000,
+};
 
 /** The quantity at which per-piece apparel pricing drops to the bulk tier. */
 const BULK_TIER_MIN_QTY = 25;
@@ -44,20 +54,10 @@ export type Product =
       /** Option that changes the rate (placement, color count, turnaround). */
       readonly option: { readonly label: string; readonly choices: readonly OptionChoice[] };
       readonly minQty: number;
+      /** What one unit is called, when "piece" would be wrong. */
+      readonly unitNoun?: string;
       /** cents per piece, by option value then tier */
       readonly rates: Readonly<Record<string, { readonly standard: Money; readonly bulk: Money | null }>>;
-      readonly note?: string;
-    }
-  | {
-      readonly kind: "per_inch";
-      readonly id: string;
-      readonly name: string;
-      readonly blurb: string;
-      readonly unitLabel: string;
-      readonly standardRate: Money;
-      readonly bulkRate: Money;
-      readonly bulkThreshold: number;
-      readonly minCharge: Money;
       readonly note?: string;
     }
   | {
@@ -135,16 +135,33 @@ export const PRODUCTS: readonly Product[] = [
     note: "Priced for garments you supply. 25+ pieces drops to the bulk rate.",
   },
   {
-    kind: "per_inch",
+    kind: "per_piece",
     id: "dtf_transfers",
     name: "DTF Transfers — 22\" gang sheets",
     blurb: "Ready-to-press transfers. Gang your designs onto one sheet.",
-    unitLabel: "inches of height",
-    standardRate: 90,
-    bulkRate: 75,
-    bulkThreshold: DTF_TRANSFER_BULK_THRESHOLD_INCHES,
-    minCharge: DTF_TRANSFER_MIN_CHARGE,
-    note: "$10 minimum. 5+ yards (180\") drops to $0.75 per inch.",
+    option: {
+      label: "Sheet size",
+      choices: [
+        { value: "4yd", label: '22" x 144" (4 yards)' },
+        { value: "5yd", label: '22" x 180" (5 yards)' },
+        { value: "6yd", label: '22" x 216" (6 yards)' },
+        { value: "7yd", label: '22" x 252" (7 yards)' },
+        { value: "8yd", label: '22" x 288" (8 yards)' },
+        { value: "9yd", label: '22" x 324" (9 yards)' },
+        { value: "10yd", label: '22" x 360" (10 yards)' },
+      ],
+    },
+    minQty: 1,
+    unitNoun: "sheet",
+    // Sold by the sheet, so there is no quantity break — ten sheets cost ten
+    // times one sheet.
+    rates: Object.fromEntries(
+      Object.entries(DTF_SHEET_PRICES).map(([id, price]) => [
+        id,
+        { standard: price, bulk: null },
+      ]),
+    ),
+    note: "Priced per sheet. Gang as many designs as you can fit.",
   },
   {
     kind: "fixed",
@@ -223,7 +240,7 @@ export type PriceResult =
 
 export type Selection = {
   readonly productId: string;
-  /** Pieces for per_piece, inches for per_inch, ignored for fixed. */
+  /** Pieces (or sheets) for per_piece, ignored for fixed. */
   readonly quantity: number;
   readonly option?: string;
   readonly addOns?: readonly string[];
@@ -284,34 +301,13 @@ export function priceSelection(selection: Selection): PriceResult {
     const unitAmount = baseRate * prints;
     const tier = useBulk ? ` at the ${BULK_TIER_MIN_QTY}+ rate` : "";
     const sides = prints > 1 ? `, ${prints} print locations` : "";
+    const noun = product.unitNoun ?? "piece";
     lines.push({
       name: `${product.name} — ${choice.label}`,
-      description: `${qty} piece${qty === 1 ? "" : "s"}${tier}${sides}`,
+      description: `${qty} ${noun}${qty === 1 ? "" : "s"}${tier}${sides}`,
       unitAmount,
       quantity: qty,
       subtotal: unitAmount * qty,
-    });
-  }
-
-  if (product.kind === "per_inch") {
-    const inches = normaliseQty(selection.quantity, 1);
-    if (inches === null) return { ok: false, error: "Enter a whole number of inches, at least 1." };
-    const useBulk = inches >= product.bulkThreshold;
-    const rate = useBulk ? product.bulkRate : product.standardRate;
-    const raw = rate * inches;
-    // The $10 minimum applies to the transfer line, not the whole order.
-    const subtotal = Math.max(raw, product.minCharge);
-    lines.push({
-      name: product.name,
-      description:
-        subtotal > raw
-          ? `${inches}" of height — $10 order minimum applied`
-          : `${inches}" of height at $${(rate / 100).toFixed(2)} per inch`,
-      // Stripe needs unit_amount * quantity to equal the subtotal, so a line
-      // lifted to the minimum is sent as a single unit at the minimum price.
-      unitAmount: subtotal > raw ? subtotal : rate,
-      quantity: subtotal > raw ? 1 : inches,
-      subtotal,
     });
   }
 

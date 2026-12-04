@@ -89,7 +89,9 @@ export function OrderForm() {
   }
 
   const quantityLabel =
-    product?.kind === "per_inch" ? `Height (${product.unitLabel})` : "Quantity";
+    product?.kind === "per_piece" && product.unitNoun
+      ? `How many ${product.unitNoun}s?`
+      : "Quantity";
 
   return (
     <form className="quote-form" onSubmit={handleSubmit}>

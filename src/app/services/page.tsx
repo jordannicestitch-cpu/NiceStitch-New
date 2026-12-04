@@ -38,14 +38,14 @@ const services: readonly ServiceDetail[] = [
     title: "DTF Transfers & Gangsheets",
     isQuoted: false,
     price: (
-      <Link href="/pricing#price-dtf">
-        Transfers from $0.90 per inch · pressed from $8 per piece →
+      <Link href="/order/dtf">
+        Gang sheets from $30 — build yours online →
       </Link>
     ),
-    body: "Direct-to-film transfers, ready to press onto almost any fabric. Gang multiple designs onto a single sheet and you only pay for the space you use — the cheapest way to run lots of small designs.",
+    body: "Direct-to-film transfers, ready to press onto almost any fabric. Sheets are 22\" wide in lengths from 4 to 10 yards — gang as many designs as you can fit onto one, and the price stays the same.",
     features: [
       "Works on cotton, poly, blends, and dark garments",
-      "Gangsheets maximize the sheet and cut cost per design",
+      "One flat price per sheet, however many designs you fit",
       "Press them yourself, or have us press them for you",
     ],
   },

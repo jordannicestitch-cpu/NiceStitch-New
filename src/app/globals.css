@@ -1073,3 +1073,247 @@ ul { padding-left: 1.25em; }
   border-color: var(--color-deep);
   color: #fff;
 }
+
+/* ---------- DTF builder: gang sheet canvas + form ---------- */
+.gang {
+  display: grid;
+  /* Canvas gets the bigger share — it's the thing people interact with. */
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+@media (max-width: 1000px) {
+  .gang { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+.gang__canvas-col { position: sticky; top: 120px; }
+@media (max-width: 1000px) {
+  .gang__canvas-col { position: static; }
+}
+
+.gang__canvas-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .6rem;
+  font-size: .9rem;
+}
+.gang__nest { padding: .45em 1.1em; font-size: .85rem; }
+
+/* The sheet can be 144" long, so the canvas scrolls inside a fixed frame. */
+.gang__canvas-scroll {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: .75rem;
+  box-shadow: var(--shadow-sm);
+  max-height: 70vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.gang__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-sm);
+  touch-action: none; /* let pointer drag work on touch devices */
+  user-select: none;
+}
+.gang__hint {
+  margin: .75rem 0 0;
+  font-size: .85rem;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.gang__list { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .75rem; }
+.gang__item {
+  display: flex;
+  gap: .85rem;
+  align-items: flex-start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: .75rem .9rem;
+}
+.gang__thumb {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+.gang__item-body { flex: 1; min-width: 0; }
+.gang__item-name {
+  display: block;
+  font-weight: 700;
+  font-size: .85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gang__dpi {
+  display: inline-block;
+  margin: .2rem 0 .5rem;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+.gang__dpi--optimal { background: #dff3e4; color: #1d6b36; }
+.gang__dpi--good    { background: #e4eefb; color: #1d4f85; }
+.gang__dpi--low     { background: #fdf0d8; color: #8a5a10; }
+.gang__dpi--bad     { background: #fbe0e0; color: #932020; }
+
+.gang__dims { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.gang__dims label { display: flex; align-items: center; gap: .3rem; margin: 0; }
+.gang__dims span {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.gang__dims input {
+  width: 4.5rem;
+  padding: .3em .45em;
+  font-size: .85rem;
+}
+.gang__times { font-size: .8rem; }
+.gang__h { font-size: .85rem !important; text-transform: none !important; }
+
+.gang__qty {
+  display: flex;
+  align-items: center;
+  gap: .1rem;
+  margin-left: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.gang__qty button {
+  width: 1.9rem;
+  height: 1.9rem;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--color-bg);
+  border: 0;
+  cursor: pointer;
+}
+.gang__qty button:hover { background: var(--color-accent-soft); }
+.gang__qty span {
+  min-width: 1.6rem;
+  text-align: center;
+  font-size: .85rem !important;
+  text-transform: none !important;
+  color: inherit !important;
+}
+
+.gang__remove {
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  padding: .2rem .1rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.gang__remove:hover { color: #932020; }
+
+.gang__rights {
+  display: flex;
+  gap: .7rem;
+  align-items: flex-start;
+  font-size: .88rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.gang__rights input { width: auto; margin-top: .2rem; flex-shrink: 0; }
+
+/* Sheet size picker — this is the price, so it gets the most weight. */
+.gang__sizes { border: 0; padding: 0; margin: 0 0 1.5rem; }
+.gang__sizes legend {
+  font-weight: 700;
+  font-size: .95rem;
+  padding: 0;
+  margin-bottom: .6rem;
+}
+.gang__size-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: .6rem;
+}
+.gang__size {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  padding: .6rem .75rem;
+  text-align: left;
+  font: inherit;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.gang__size:hover { border-color: var(--color-brand-deep); }
+.gang__size.is-active {
+  border-color: var(--color-brand-deep);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.gang__size-dim { font-weight: 700; font-size: .85rem; }
+.gang__size-yards { font-size: .75rem; color: var(--color-muted); }
+.gang__size-price {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--color-brand-deep);
+  margin-top: .15rem;
+}
+
+.gang__upsize {
+  margin: .75rem 0 0;
+  padding: .6rem .85rem;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+  font-size: .88rem;
+}
+.gang__upsize button {
+  font: inherit;
+  font-weight: 800;
+  color: var(--color-brand-deep);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* How full the bought sheet is. */
+.gang__fill { margin-top: .85rem; }
+.gang__fill-bar {
+  height: .5rem;
+  background: rgba(13, 13, 13, .09);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.gang__fill-used {
+  display: block;
+  height: 100%;
+  background: var(--color-brand-deep);
+  border-radius: 999px;
+  transition: width .15s ease;
+}
+.gang__fill-used.is-over { background: #932020; }
+.gang__fill-text {
+  margin: .5rem 0 0;
+  font-size: .85rem;
+  color: var(--color-muted);
+  text-align: center;
+}

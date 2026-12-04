@@ -60,6 +60,14 @@ export default function OrderPage({ searchParams }: { searchParams: SearchParams
           </Link>
         </p>
 
+        <p className="order-dtg-link">
+          Ordering <strong>DTF transfers</strong>?{" "}
+          <Link href="/order/dtf">
+            Build your gang sheet — nest your designs and see the price as you
+            go →
+          </Link>
+        </p>
+
         <Suspense fallback={null}>
           <CancelledNotice searchParams={searchParams} />
         </Suspense>

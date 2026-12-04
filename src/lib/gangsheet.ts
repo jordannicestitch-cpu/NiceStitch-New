@@ -1,0 +1,197 @@
+// Gang sheet builder — shared by the DTF page (browser) and /api/checkout.
+//
+// The shop prints transfers on 22"-wide film, sold as whole sheets in fixed
+// lengths from 4 to 10 yards. The price depends only on which sheet you buy,
+// so nesting tightly doesn't lower the price — it decides how much you can fit
+// on the sheet you bought, and whether you need the next size up.
+
+export const SHEET_WIDTH_IN = 22;
+
+/** The sheet lengths we stock, shortest first. Prices are per whole sheet. */
+export const SHEET_SIZES = [
+  { id: "4yd", yards: 4, heightIn: 144, price: 3000 },
+  { id: "5yd", yards: 5, heightIn: 180, price: 3500 },
+  { id: "6yd", yards: 6, heightIn: 216, price: 4000 },
+  { id: "7yd", yards: 7, heightIn: 252, price: 4500 },
+  { id: "8yd", yards: 8, heightIn: 288, price: 5000 },
+  { id: "9yd", yards: 9, heightIn: 324, price: 5500 },
+  { id: "10yd", yards: 10, heightIn: 360, price: 6000 },
+] as const;
+
+export type SheetSize = (typeof SHEET_SIZES)[number];
+export type SheetSizeId = SheetSize["id"];
+
+/** Named so lookups have a fallback the type checker can see. */
+export const SMALLEST_SHEET: SheetSize = {
+  id: "4yd",
+  yards: 4,
+  heightIn: 144,
+  price: 3000,
+};
+
+export const LARGEST_SHEET: SheetSize =
+  SHEET_SIZES[SHEET_SIZES.length - 1] ?? SMALLEST_SHEET;
+
+/** Nothing can be taller than the longest sheet we sell. */
+export const MAX_SHEET_HEIGHT_IN = LARGEST_SHEET.heightIn;
+
+export function sheetSizeById(id: string): SheetSize | null {
+  return SHEET_SIZES.find((size) => size.id === id) ?? null;
+}
+
+/**
+ * The cheapest sheet the arrangement fits on, or null if it doesn't fit any.
+ * Drives the "we moved you up a size" prompt in the builder.
+ */
+export function smallestSheetFor(usedHeightIn: number): SheetSize | null {
+  return SHEET_SIZES.find((size) => usedHeightIn <= size.heightIn) ?? null;
+}
+
+/** How much of a bought sheet the arrangement actually uses, 0–1. */
+export function sheetUtilisation(
+  usedHeightIn: number,
+  size: SheetSize,
+): number {
+  if (size.heightIn <= 0) return 0;
+  return Math.min(1, Math.max(0, usedHeightIn / size.heightIn));
+}
+
+/** Default gap between artwork, and between artwork and the sheet edge. */
+export const DEFAULT_MARGIN_IN = 0.125;
+
+/** Resolution bands, matching how a press operator judges a file. */
+export const DPI_BANDS = [
+  { min: 300, label: "Optimal", tone: "optimal" },
+  { min: 250, label: "Good", tone: "good" },
+  { min: 200, label: "Low", tone: "low" },
+  { min: 0, label: "Too low to print well", tone: "bad" },
+] as const;
+
+export type DpiTone = (typeof DPI_BANDS)[number]["tone"];
+
+export type DpiBand = { readonly min: number; readonly label: string; readonly tone: DpiTone };
+
+/** Named so the lookup below has a fallback the type checker can see. */
+const WORST_BAND: DpiBand = { min: 0, label: "Too low to print well", tone: "bad" };
+
+export function dpiFor(naturalPx: number, inches: number): number {
+  if (inches <= 0) return 0;
+  return Math.round(naturalPx / inches);
+}
+
+export function dpiBand(dpi: number): DpiBand {
+  return DPI_BANDS.find((b) => dpi >= b.min) ?? WORST_BAND;
+}
+
+export type SheetItem = {
+  readonly id: string;
+  readonly widthIn: number;
+  readonly heightIn: number;
+  /** How many copies of this design to place. */
+  readonly qty: number;
+};
+
+export type Placement = {
+  readonly id: string;
+  /** Which copy this is, for keys and labels. */
+  readonly copy: number;
+  readonly xIn: number;
+  readonly yIn: number;
+  readonly widthIn: number;
+  readonly heightIn: number;
+};
+
+export type NestResult = {
+  readonly placements: readonly Placement[];
+  /** Height actually used, including the bottom margin. */
+  readonly usedHeightIn: number;
+  /** Items that cannot fit the sheet width even on their own. */
+  readonly tooWide: readonly string[];
+};
+
+/**
+ * Shelf packing, tallest first. Not optimal bin packing — that's NP-hard —
+ * but it is deterministic, fast, and gets close enough that the customer can
+ * nudge pieces afterwards.
+ */
+export function autoNest(
+  items: readonly SheetItem[],
+  marginIn: number = DEFAULT_MARGIN_IN,
+): NestResult {
+  const margin = Math.max(0, marginIn);
+  const usableWidth = SHEET_WIDTH_IN - margin * 2;
+
+  const tooWide: string[] = [];
+  const expanded: { id: string; copy: number; w: number; h: number }[] = [];
+
+  for (const item of items) {
+    if (item.widthIn > usableWidth) {
+      tooWide.push(item.id);
+      continue;
+    }
+    const copies = Math.max(1, Math.floor(item.qty));
+    for (let c = 0; c < copies; c++) {
+      expanded.push({ id: item.id, copy: c, w: item.widthIn, h: item.heightIn });
+    }
+  }
+
+  // Tallest first keeps shelves tidy.
+  expanded.sort((a, b) => b.h - a.h);
+
+  const placements: Placement[] = [];
+  let shelfY = margin;
+  let shelfX = margin;
+  let shelfHeight = 0;
+
+  for (const piece of expanded) {
+    const needsNewShelf = shelfX + piece.w > margin + usableWidth + 1e-9;
+    if (needsNewShelf && shelfHeight > 0) {
+      shelfY += shelfHeight + margin;
+      shelfX = margin;
+      shelfHeight = 0;
+    }
+    placements.push({
+      id: piece.id,
+      copy: piece.copy,
+      xIn: round3(shelfX),
+      yIn: round3(shelfY),
+      widthIn: piece.w,
+      heightIn: piece.h,
+    });
+    shelfX += piece.w + margin;
+    shelfHeight = Math.max(shelfHeight, piece.h);
+  }
+
+  const usedHeightIn =
+    placements.length === 0 ? 0 : round3(shelfY + shelfHeight + margin);
+
+  return { placements, usedHeightIn, tooWide };
+}
+
+/** Height a given arrangement needs, used when pieces are dragged by hand. */
+export function heightOf(
+  placements: readonly Placement[],
+  marginIn: number = DEFAULT_MARGIN_IN,
+): number {
+  if (placements.length === 0) return 0;
+  const bottom = Math.max(...placements.map((p) => p.yIn + p.heightIn));
+  return round3(bottom + Math.max(0, marginIn));
+}
+
+// --- Pricing -------------------------------------------------------------
+// Mirrors the `dtf_transfers` entry in catalog.ts. Kept here too so the
+// builder can show a live total without round-tripping to the server; the
+// server still recomputes the amount before charging.
+
+export function priceSheets(size: SheetSize, quantity: number): {
+  unit: number;
+  quantity: number;
+  subtotal: number;
+} {
+  const qty = Math.max(1, Math.floor(quantity));
+  return { unit: size.price, quantity: qty, subtotal: size.price * qty };
+}
+
+function round3(n: number): number {
+  return Math.round(n * 1000) / 1000;
+}

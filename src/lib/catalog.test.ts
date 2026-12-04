@@ -54,30 +54,54 @@ describe("DTF pressed tiers", () => {
   });
 });
 
-describe("DTF transfers priced per inch", () => {
-  it("applies the $10 minimum on small orders", () => {
-    // 5" x $0.90 = $4.50, below the $10 minimum
-    expect(total({ productId: "dtf_transfers", quantity: 5 })).toBe(1000);
+describe("DTF gang sheets priced by the sheet", () => {
+  it("charges $30 for the 4-yard sheet", () => {
+    expect(
+      total({ productId: "dtf_transfers", quantity: 1, option: "4yd" }),
+    ).toBe(3000);
   });
 
-  it("charges $0.90/inch above the minimum", () => {
-    expect(total({ productId: "dtf_transfers", quantity: 50 })).toBe(50 * 90);
+  it("climbs $5 a yard up to $60 at 10 yards", () => {
+    expect(
+      total({ productId: "dtf_transfers", quantity: 1, option: "7yd" }),
+    ).toBe(4500);
+    expect(
+      total({ productId: "dtf_transfers", quantity: 1, option: "10yd" }),
+    ).toBe(6000);
   });
 
-  it("drops to $0.75/inch at 5 yards", () => {
-    expect(total({ productId: "dtf_transfers", quantity: 180 })).toBe(180 * 75);
+  it("has no quantity break — three sheets cost three times one", () => {
+    expect(
+      total({ productId: "dtf_transfers", quantity: 3, option: "5yd" }),
+    ).toBe(3 * 3500);
+    expect(
+      total({ productId: "dtf_transfers", quantity: 30, option: "5yd" }),
+    ).toBe(30 * 3500);
   });
 
-  it("still charges the higher rate one inch below the threshold", () => {
-    expect(total({ productId: "dtf_transfers", quantity: 179 })).toBe(179 * 90);
+  it("refuses a sheet size we don't stock", () => {
+    const result = priceSelection({
+      productId: "dtf_transfers",
+      quantity: 1,
+      option: "3yd",
+    });
+    expect(result.ok).toBe(false);
   });
 
-  it("keeps quantity * unitAmount equal to the subtotal when the minimum kicks in", () => {
-    const result = priceSelection({ productId: "dtf_transfers", quantity: 5 });
-    if (!result.ok) throw new Error("expected ok");
-    for (const line of result.lines) {
-      expect(line.unitAmount * line.quantity).toBe(line.subtotal);
-    }
+  it("refuses an order with no sheet size chosen", () => {
+    const result = priceSelection({ productId: "dtf_transfers", quantity: 1 });
+    expect(result.ok).toBe(false);
+  });
+
+  it("calls them sheets, not pieces", () => {
+    const result = priceSelection({
+      productId: "dtf_transfers",
+      quantity: 2,
+      option: "4yd",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.lines[0]?.description).toContain("2 sheets");
   });
 });
 
