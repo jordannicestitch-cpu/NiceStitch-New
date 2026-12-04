@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ORDER_CUTOFF_HOUR,
   RUSH_CUTOFF_HOUR,
   SHOP_TIME_ZONE,
   STANDARD_TURNAROUND_DAYS,
@@ -20,6 +21,9 @@ const FRI_2PM_PST = new Date("2026-12-11T22:00:00Z");
 const SAT_10AM_PST = new Date("2026-12-05T18:00:00Z");
 const SUN_10AM_PST = new Date("2026-12-06T18:00:00Z");
 const THU_3PM_PST = new Date("2026-12-03T23:00:00Z");
+const THU_5PM_PST = new Date("2026-12-04T01:00:00Z");
+const THU_6PM_PST = new Date("2026-12-04T02:00:00Z");
+const THU_8PM_PST = new Date("2026-12-04T04:00:00Z");
 const MON_11AM_PDT = new Date("2026-07-06T18:00:00Z");
 const MON_NOON_PDT = new Date("2026-07-06T19:00:00Z");
 
@@ -181,5 +185,54 @@ describe("standard turnaround", () => {
     expect(shopDayKey(new Date("2026-12-05T09:00:00Z"), SHOP_TIME_ZONE)).toBe(
       "2026-12-05",
     );
+  });
+});
+
+describe("orders placed after the shop closes", () => {
+  it("counts from the next working day, not today", () => {
+    // Thursday 8pm: nobody picks it up until Friday, so one working day
+    // lands on Monday rather than Friday.
+    expect(describeReadyDate(THU_8PM_PST, 1, SHOP_TIME_ZONE)).toBe(
+      "Monday 7 December",
+    );
+  });
+
+  it("still counts from today just before closing", () => {
+    expect(describeReadyDate(THU_5PM_PST, 1, SHOP_TIME_ZONE)).toBe(
+      "Friday 4 December",
+    );
+  });
+
+  it("switches exactly at closing time", () => {
+    const before = describeReadyDate(THU_5PM_PST, 1, SHOP_TIME_ZONE);
+    const after = describeReadyDate(THU_6PM_PST, 1, SHOP_TIME_ZONE);
+    expect(before).not.toBe(after);
+    expect(after).toBe("Monday 7 December");
+  });
+
+  it("treats a weekend order as arriving Monday", () => {
+    // Saturday: picked up Monday, one working day later is Tuesday.
+    expect(describeReadyDate(SAT_10AM_PST, 1, SHOP_TIME_ZONE)).toBe(
+      "Tuesday 8 December",
+    );
+    expect(describeReadyDate(SUN_10AM_PST, 1, SHOP_TIME_ZONE)).toBe(
+      "Tuesday 8 December",
+    );
+  });
+
+  it("never quotes a date earlier than an order placed sooner", () => {
+    // Walking forward through a week, the quoted date must never move
+    // backwards — a later order cannot be ready earlier.
+    let previous = 0;
+    for (let h = 0; h < 24 * 7; h++) {
+      const at = new Date(MON_11AM_PST.getTime() + h * 3_600_000);
+      const quoted = readyDate(at, 1, SHOP_TIME_ZONE).getTime();
+      expect(quoted).toBeGreaterThanOrEqual(previous);
+      previous = quoted;
+    }
+  });
+
+  it("uses the shop's published closing time", () => {
+    expect(ORDER_CUTOFF_HOUR).toBe(18);
   });
 });

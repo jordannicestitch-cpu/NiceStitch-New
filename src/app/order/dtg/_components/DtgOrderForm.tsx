@@ -32,7 +32,13 @@ import {
   type PrintSide,
   type SizeBreakdown,
 } from "@/lib/dtg";
-import { describeRushWindow, rushWindowAt, shopDayKey } from "@/lib/rush";
+import {
+  NEXT_DAY_TURNAROUND_DAYS,
+  describeReadyDate,
+  describeRushWindow,
+  rushWindowAt,
+  shopDayKey,
+} from "@/lib/rush";
 
 // The shop clock, read through an external store so this statically served
 // page doesn't hydrate with a stale answer. See lib/rush.ts.
@@ -85,10 +91,20 @@ export function DtgOrderForm() {
     clientClockSnapshot,
     serverClockSnapshot,
   );
-  const rushWindow = useMemo(
-    () => (clockSnapshot === "unknown" ? null : rushWindowAt()),
+  const shopClock = useMemo(
+    () =>
+      clockSnapshot === "unknown"
+        ? null
+        : {
+            window: rushWindowAt(),
+            nextDayReady: describeReadyDate(
+              new Date(),
+              NEXT_DAY_TURNAROUND_DAYS,
+            ),
+          },
     [clockSnapshot],
   );
+  const rushWindow = shopClock?.window ?? null;
   // Until the browser reports the time, same day stays on offer rather than
   // flashing "unavailable" at someone who can still have it.
   const sameDayOpen = rushWindow === null || rushWindow.open;
@@ -454,6 +470,13 @@ export function DtgOrderForm() {
             </option>
           </select>
           <p className="quote-form__help">
+            {shopClock && turnaround === "next_day" ? (
+              <>
+                Ordered now, ready{" "}
+                <strong>{shopClock.nextDayReady}</strong>. We work weekdays,
+                and anything in after 6pm starts the next morning.{" "}
+              </>
+            ) : null}
             {rushWindow && !rushWindow.open ? (
               <strong>{describeRushWindow(rushWindow)}</strong>
             ) : (

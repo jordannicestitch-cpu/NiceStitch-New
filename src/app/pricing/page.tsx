@@ -25,7 +25,7 @@ export default function PricingPage() {
             <p className="price-card__order">
               <Link href="/order/dtg">Order DTG online →</Link>
             </p>
-            <p className="price-card__note">Direct to garment. Full color, no setup fees. Front print, any size. Same-day printing runs weekdays, for orders in before 12 noon.</p>
+            <p className="price-card__note">Direct to garment. Full color, no setup fees. Front print, any size. We work weekdays: same-day printing needs the order in before 12 noon, and anything in after 6pm starts the next morning.</p>
             <table className="price-table">
               <thead>
                 <tr><th>Quantity</th><th>Next day</th><th>Same day</th></tr>

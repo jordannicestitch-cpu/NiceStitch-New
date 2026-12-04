@@ -48,6 +48,10 @@ export default function DtgOrderPage() {
               <strong>Same day available</strong> — weekdays, in before 12 noon
             </li>
             <li>
+              <strong>Next day</strong> — weekdays, from the next morning
+              after 6pm
+            </li>
+            <li>
               <strong>Local pickup</strong> at 1301 S Main St, Unit 103
             </li>
           </ul>
@@ -75,6 +79,9 @@ export default function DtgOrderPage() {
             <li>Pick a shirt colour for the preview and upload your artwork.</li>
             <li>Drag it into position and set the print size.</li>
             <li>Tell us the sizes you&apos;re bringing, and pay by card.</li>
+            <li>
+              The form shows the date your order will be ready before you pay.
+            </li>
             <li>
               We confirm artwork and turnaround with you before anything goes
               on press.
