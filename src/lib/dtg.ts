@@ -3,7 +3,8 @@
 // The price sheet prices *printing*, not garments — there is no blank or
 // garment price anywhere on it, and DTF is explicitly "pressed on your shirt".
 // So DTG checkout assumes the customer supplies the garments. Anyone who needs
-// blanks is routed to a quote instead of being charged a price we don't have.
+// The shop does not stock blanks at all, so the customer always supplies the
+// garments and simply tells us the sizes they're bringing.
 
 export const GARMENT_SIZES = [
   "XS",

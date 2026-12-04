@@ -840,6 +840,20 @@ ul { padding-left: 1.25em; }
 .breadcrumbs { font-size: .85rem; color: var(--color-muted); margin-bottom: 1.5rem; }
 .breadcrumbs a { color: var(--color-brand-deep); }
 
+.product-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+@media (max-width: 860px) {
+  .product-head { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+.product-head h1 { margin-bottom: .5rem; }
+.product-head .product-highlights { margin-bottom: 0; }
+
 .product-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -943,12 +957,14 @@ ul { padding-left: 1.25em; }
 /* ---------- DTG builder: mockup + form ---------- */
 .dtg-builder {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2.5rem;
+  /* Mockup takes the bigger share — it's the thing people interact with. */
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 3rem;
   align-items: start;
+  margin-top: 2rem;
 }
-@media (max-width: 900px) {
-  .dtg-builder { grid-template-columns: 1fr; }
+@media (max-width: 1000px) {
+  .dtg-builder { grid-template-columns: 1fr; gap: 2rem; }
 }
 .dtg-builder__preview { position: sticky; top: 120px; }
 @media (max-width: 900px) {
@@ -959,7 +975,8 @@ ul { padding-left: 1.25em; }
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 1rem;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
 }
 .mockup__svg {
   width: 100%;
@@ -983,7 +1000,7 @@ ul { padding-left: 1.25em; }
   font-size: .88rem;
   margin-bottom: .6rem;
 }
-.dtg-pick__options { display: flex; gap: .75rem; flex-wrap: wrap; }
+.dtg-pick__options { display: flex; gap: .6rem; flex-wrap: wrap; }
 .dtg-pick__option {
   display: flex;
   align-items: center;

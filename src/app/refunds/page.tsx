@@ -33,8 +33,8 @@ export default function RefundsPage() {
         </p>
         <p>
           After that point we refund the balance less work already done —
-          typically the art fee, any blanks or materials bought for your job,
-          and any production already run.
+          typically the art fee, any materials bought for your job, and any
+          production already run.
         </p>
 
         <h2>Custom work is not returnable</h2>
@@ -55,11 +55,13 @@ export default function RefundsPage() {
           for the pieces back.
         </p>
 
-        <h2>Defective blanks</h2>
+        <h2>Garments you supply</h2>
         <p>
-          Occasionally a garment is faulty from the mill. Where the blank was
-          supplied by us, we replace and reprint it. Where you supplied the
-          garments, we can reprint but cannot replace the garment itself.
+          We don&apos;t stock blanks, so the garments are yours. If we spoil
+          one through our own error we&apos;ll reprint on a replacement you
+          provide at no charge for the printing, but we can&apos;t replace the
+          garment itself. On larger runs it&apos;s worth bringing a couple of
+          spares.
         </p>
 
         <h2>Colour and finish variation</h2>
