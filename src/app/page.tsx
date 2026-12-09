@@ -31,11 +31,11 @@ const serviceCards: readonly ServiceCard[] = [
   {
     title: "DTF Transfers & Gangsheets",
     price: "from $40 / sheet",
-    priceHref: "/pricing#price-dtf",
+    priceHref: "/order/dtf",
     isQuoted: false,
     description:
       "Ready-to-press transfers with vibrant color. Gang multiple designs onto one sheet to cut your cost per print.",
-    href: "/services#dtf",
+    href: "/order/dtf",
     icon: (
       <>
         <path d="M4 3h11l5 5v13H4z" />
@@ -51,7 +51,7 @@ const serviceCards: readonly ServiceCard[] = [
     isQuoted: true,
     description:
       "Durable decals for hard surfaces — glass, plastic, metal, tumblers, and signage.",
-    href: "/services#uv-dtf",
+    href: "/quote",
     icon: (
       <>
         <rect x="3" y="3" width="18" height="18" rx="4" />
@@ -62,11 +62,11 @@ const serviceCards: readonly ServiceCard[] = [
   {
     title: "DTG Printing",
     price: "from $15 / piece",
-    priceHref: "/pricing#price-dtg",
+    priceHref: "/order/dtg",
     isQuoted: false,
     description:
       "Full-color, print-on-demand quality for small runs and one-offs. No minimums.",
-    href: "/services#dtg",
+    href: "/order/dtg",
     icon: (
       <>
         <path d="M6 9V3h12v6" />
@@ -78,11 +78,11 @@ const serviceCards: readonly ServiceCard[] = [
   {
     title: "Screen Printing",
     price: "from $4 / shirt",
-    priceHref: "/pricing#price-screen",
+    priceHref: "/screen-printing",
     isQuoted: false,
     description:
       "The go-to for bulk orders — bold, durable color on tees, hoodies, and more.",
-    href: "/services#screen-printing",
+    href: "/screen-printing",
     icon: (
       <>
         <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -93,10 +93,10 @@ const serviceCards: readonly ServiceCard[] = [
   {
     title: "Embroidery",
     price: "from $7 / piece",
-    priceHref: "/pricing#price-embroidery",
+    priceHref: "/embroidery",
     isQuoted: false,
     description: "Clean, durable stitching for logos, hats, and uniforms.",
-    href: "/services#embroidery",
+    href: "/embroidery",
     icon: (
       <>
         <path d="M19 5L9 15" />
@@ -109,11 +109,11 @@ const serviceCards: readonly ServiceCard[] = [
   {
     title: "Banners & Signage",
     price: "from $75",
-    priceHref: "/pricing#price-signs",
+    priceHref: "/banners",
     isQuoted: false,
     description:
       "Vinyl banners and signage for storefronts, events, and trade shows.",
-    href: "/services#banners",
+    href: "/banners",
     icon: (
       <>
         <path d="M5 3v18" />
@@ -201,7 +201,7 @@ export default function HomePage() {
             <Link className="btn btn--primary btn--large" href="/quote">
               Request a Quote
             </Link>
-            <Link className="btn btn--ghost btn--large" href="/services">
+            <Link className="btn btn--ghost btn--large" href="/order/dtf">
               See our services
             </Link>
           </div>

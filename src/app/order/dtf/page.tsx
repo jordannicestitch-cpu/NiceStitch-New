@@ -25,8 +25,7 @@ export default function DtfOrderPage() {
       <div className="wrap">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link> <span aria-hidden="true">›</span>{" "}
-          <Link href="/services">Services</Link>{" "}
-          <span aria-hidden="true">›</span> <span>DTF Transfers</span>
+          <span>DTF Transfers</span>
         </nav>
 
         <header className="product-head">
@@ -128,8 +127,7 @@ export default function DtfOrderPage() {
             front, $12 left chest, dropping to $12 and $8 at 25+ pieces. That
             needs a garment count and sizes, so{" "}
             <Link href="/quote">send us a quote request</Link> and we&apos;ll
-            put it together. Full rates are on our{" "}
-            <Link href="/pricing">pricing page</Link>.
+            put it together.
           </p>
         </div>
       </div>

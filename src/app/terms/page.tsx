@@ -29,7 +29,7 @@ export default function TermsPage() {
         <h2>Quotes and prices</h2>
         <p>
           Published prices cover standard work as described on our{" "}
-          <Link href="/pricing">pricing page</Link>. Jobs priced by stitch
+          <Link href="/embroidery">embroidery page</Link>. Jobs priced by stitch
           count, artwork size or unusual materials are quoted individually, and
           a quote is valid for 30 days unless we say otherwise. Where a
           published price and a written quote disagree, the written quote
@@ -46,7 +46,7 @@ export default function TermsPage() {
         </p>
         <p>
           If your file is not print ready we can prepare it for the art fee
-          shown on the pricing page. {ARTWORK_REVIEW_NOTE}
+          shown on the page for that service. {ARTWORK_REVIEW_NOTE}
         </p>
 
         <h2>Proofs and approval</h2>
@@ -77,7 +77,7 @@ export default function TermsPage() {
         <p>
           Turnaround times run from artwork approval, not from order placement.
           Quoted times are estimates and are not guaranteed unless agreed in
-          writing. Rush work is subject to the rush fee on the pricing page.
+          writing. Rush work is subject to the rush rate shown for that service.
         </p>
 
         <h2>Payment</h2>

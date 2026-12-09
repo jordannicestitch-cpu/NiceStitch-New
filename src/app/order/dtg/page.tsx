@@ -18,8 +18,7 @@ export default function DtgOrderPage() {
       <div className="wrap">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link> <span aria-hidden="true">›</span>{" "}
-          <Link href="/services">Services</Link>{" "}
-          <span aria-hidden="true">›</span> <span>DTG Printing</span>
+          <span>DTG Printing</span>
         </nav>
 
         {/* Header runs full width so the builder below gets the whole page. */}
@@ -91,8 +90,7 @@ export default function DtgOrderPage() {
           <p>
             DTG is priced per print, per garment, and the rate drops at 25
             pieces. A front-and-back job is two prints, so it costs twice the
-            per-piece rate. Everything on our{" "}
-            <Link href="/pricing">pricing page</Link> is the printing itself —
+            per-piece rate. Every price here is the printing itself —
             we don&apos;t stock blanks, so you bring the garments. Need us to
             pack and ship? That&apos;s{" "}
             <Link href="/quote">quoted separately</Link>.

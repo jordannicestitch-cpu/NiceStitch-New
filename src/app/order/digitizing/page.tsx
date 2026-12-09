@@ -20,8 +20,7 @@ export default function DigitizingPage() {
       <div className="wrap">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link> <span aria-hidden="true">›</span>{" "}
-          <Link href="/services">Services</Link>{" "}
-          <span aria-hidden="true">›</span> <span>Digitizing</span>
+          <span>Digitizing</span>
         </nav>
 
         <header className="product-head">
@@ -101,7 +100,7 @@ export default function DigitizingPage() {
               count, so it isn&apos;t something we can total up online —{" "}
               <Link href="/quote">send us a quote request</Link> with your
               garment count and we&apos;ll price it. Rates are on the{" "}
-              <Link href="/pricing">pricing page</Link>.
+              <Link href="/embroidery">embroidery page</Link>.
             </p>
           </aside>
         </div>

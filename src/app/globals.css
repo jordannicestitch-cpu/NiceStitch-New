@@ -1383,3 +1383,19 @@ ul { padding-left: 1.25em; }
   font-size: .85rem;
   color: var(--color-muted);
 }
+
+/* ---------- Service pages: copy on the left, supporting column right ---------- */
+.product-aside { position: sticky; top: 120px; }
+@media (max-width: 900px) {
+  .product-aside { position: static; }
+}
+.product-aside h2:first-child { margin-top: 0; }
+.product-aside__img {
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  display: block;
+}

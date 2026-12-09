@@ -66,7 +66,7 @@ export function SiteFooter() {
         <div className="site-footer__col">
           <h3>Quotes</h3>
           <p>
-            <Link href="/pricing">See pricing →</Link>
+            <Link href="/screen-printing">Screen printing →</Link>
           </p>
           <p>
             <Link href="/quote">Request a quote →</Link>

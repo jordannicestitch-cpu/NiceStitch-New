@@ -27,11 +27,20 @@ export const phoneHref = siteConfig.phone
 
 export const emailHref = siteConfig.email ? `mailto:${siteConfig.email}` : "";
 
+/**
+ * The nav is the service list — there is no services index, pricing page or
+ * about page to go through. Each entry lands on the page that both describes
+ * the service and carries its prices.
+ *
+ * "Home" is deliberately absent: the logo already links there, and six
+ * services plus a call to action is as much as the bar holds.
+ */
 export const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/services", label: "Services" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/about", label: "About" },
+  { href: "/order/dtg", label: "DTG" },
+  { href: "/order/dtf", label: "DTF" },
+  { href: "/screen-printing", label: "Screen Printing" },
+  { href: "/embroidery", label: "Embroidery" },
+  { href: "/banners", label: "Banners" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
