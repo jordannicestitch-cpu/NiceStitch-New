@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import { QUOTE_MAX_UPLOAD_BYTES, quoteServiceLabel } from "@/lib/quote";
 
-// Receives the Nice Stitch quote-request form (multipart, with artwork files)
+// Receives the BT Studios quote-request form (multipart, with artwork files)
 // and emails it to NOTIFY_EMAIL via Resend. NOTIFY_EMAIL is an env var on the
 // Vercel project — change it anytime in the Vercel dashboard (and redeploy)
 // without touching the code.
@@ -142,7 +142,7 @@ export async function POST(request: Request): Promise<Response> {
     .join("");
 
   const html = `
-    <h2>New quote request — Nice Stitch</h2>
+    <h2>New quote request — BT Studios</h2>
     <table>${htmlRows}</table>
     <p><strong>Details:</strong></p>
     <p>${escapeHtml(details).replace(/\n/g, "<br>")}</p>

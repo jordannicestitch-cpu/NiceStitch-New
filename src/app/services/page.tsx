@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Services | Nice Stitch",
+  title: "Services | BT Studios",
   description:
     "DTF transfers, DTG, screen printing, embroidery, and banners — all done in-house in the LA Fashion District.",
 };

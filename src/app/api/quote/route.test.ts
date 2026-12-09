@@ -63,7 +63,7 @@ let consoleError: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   vi.stubEnv("NOTIFY_EMAIL", "shop@example.com");
-  vi.stubEnv("FROM_EMAIL", "Nice Stitch Quotes <quotes@example.com>");
+  vi.stubEnv("FROM_EMAIL", "BT Studios Quotes <quotes@example.com>");
   vi.stubEnv("RESEND_API_KEY", "re_test_key");
   vi.stubEnv("ALLOWED_ORIGIN", "");
   vi.stubEnv("MAX_UPLOAD_BYTES", "");
@@ -107,7 +107,7 @@ describe("POST /api/quote", () => {
 
     it("trims pasted whitespace from the env values before using them", async () => {
       vi.stubEnv("NOTIFY_EMAIL", " shop@example.com\n");
-      vi.stubEnv("FROM_EMAIL", "Nice Stitch Quotes <quotes@example.com>\n");
+      vi.stubEnv("FROM_EMAIL", "BT Studios Quotes <quotes@example.com>\n");
       vi.stubEnv("RESEND_API_KEY", "re_test_key\n");
 
       const response = await POST(quoteRequest(VALID_FIELDS));
@@ -116,7 +116,7 @@ describe("POST /api/quote", () => {
       expect(resendMock.apiKeys).toEqual(["re_test_key"]);
       expect(sentEmail()).toMatchObject({
         to: "shop@example.com",
-        from: "Nice Stitch Quotes <quotes@example.com>",
+        from: "BT Studios Quotes <quotes@example.com>",
       });
     });
   });
@@ -194,10 +194,10 @@ describe("POST /api/quote", () => {
 
       const email = sentEmail();
       expect(email.to).toBe("shop@example.com");
-      expect(email.from).toBe("Nice Stitch Quotes <quotes@example.com>");
+      expect(email.from).toBe("BT Studios Quotes <quotes@example.com>");
       expect(email.replyTo).toBe("ada@example.com");
       expect(email.subject).toBe("New quote request from Ada Lovelace");
-      expect(email.html).toContain("<h2>New quote request — Nice Stitch</h2>");
+      expect(email.html).toContain("<h2>New quote request — BT Studios</h2>");
       expect(email.html).toContain(
         '<table><tr><td style="padding:4px 12px;font-weight:600;">Name</td><td style="padding:4px 12px;">Ada Lovelace</td></tr>',
       );

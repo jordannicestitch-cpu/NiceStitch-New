@@ -5,7 +5,7 @@ import { getStripe, stripeConfigured } from "@/lib/stripe";
 import { siteConfig, emailHref, phoneHref } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Order received | Nice Stitch",
+  title: "Order received | BT Studios",
   robots: { index: false, follow: false },
 };
 

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // OUR WORK — add a job by dropping a photo into public/assets/img/work/ and
-// adding an entry below. Newest first. Only put real Nice Stitch jobs here.
+// adding an entry below. Newest first. Only put real BT Studios jobs here.
 //
 //   { file: "bakery-hoodies.jpg",       // file inside public/assets/img/work/
 //     title: "Glendura Bakery hoodies", // what it is

@@ -5,7 +5,7 @@ import { OrderForm } from "./_components/OrderForm";
 import { stripeConfigured, stripeIsLiveMode } from "@/lib/stripe";
 
 export const metadata: Metadata = {
-  title: "Order & Pay | Nice Stitch",
+  title: "Order & Pay | BT Studios",
   description:
     "Order DTG printing, screen printing, DTF transfers, banners and signs online and pay by card. Embroidery and custom work are quoted first.",
 };

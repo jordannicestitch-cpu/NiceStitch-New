@@ -17,7 +17,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title:
-    "Nice Stitch | DTF, DTG, Screen Printing, Embroidery & Banners — LA Fashion District",
+    "BT Studios | DTF, DTG, Screen Printing, Embroidery & Banners — LA Fashion District",
   description:
     "Custom DTF transfers, DTG printing, screen printing, embroidery, and banners in the LA Fashion District, Downtown Los Angeles. Request a quote and upload your artwork.",
 };

@@ -11,7 +11,7 @@ import {
 } from "@/lib/gangsheet";
 
 export const metadata: Metadata = {
-  title: 'Build a DTF Gang Sheet — 22" Wide, Priced by the Inch | Nice Stitch',
+  title: 'Build a DTF Gang Sheet — 22" Wide, $10 a Yard | BT Studios',
   description:
     'Build your own DTF gang sheet in the browser. 22" wide sheets from 4 to 10 yards at $10 a yard, or $15 a yard for rush. One flat price per sheet — gang as many designs onto it as you can fit.',
 };

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Page not found | Nice Stitch",
+  title: "Page not found | BT Studios",
 };
 
 export default function NotFound() {

@@ -8,9 +8,9 @@ import {
 } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Nice Stitch",
+  title: "Terms of Service | BT Studios",
   description:
-    "The terms that apply to custom printing, embroidery and signage orders placed with Nice Stitch.",
+    "The terms that apply to custom printing, embroidery and signage orders placed with BT Studios.",
 };
 
 export default function TermsPage() {

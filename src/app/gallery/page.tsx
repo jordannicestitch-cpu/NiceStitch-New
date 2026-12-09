@@ -4,9 +4,9 @@ import { work } from "@/lib/work";
 import { WorkGallery } from "./_components/WorkGallery";
 
 export const metadata: Metadata = {
-  title: "Our Work | Nice Stitch",
+  title: "Our Work | BT Studios",
   description:
-    "Recent custom printing and embroidery work from Nice Stitch in the LA Fashion District.",
+    "Recent custom printing and embroidery work from BT Studios in the LA Fashion District.",
 };
 
 export default function GalleryPage() {

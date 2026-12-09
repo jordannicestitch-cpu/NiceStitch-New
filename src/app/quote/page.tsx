@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { QuoteForm } from "./_components/QuoteForm";
 
 export const metadata: Metadata = {
-  title: "Request a Quote | Nice Stitch",
+  title: "Request a Quote | BT Studios",
   description:
     "Request a quote for DTG printing, screen printing, embroidery, or banners. Upload your artwork and we'll follow up with pricing and turnaround.",
 };

@@ -6,7 +6,7 @@ import { formatMoney } from "@/lib/catalog";
 import { DIGITIZING_PRICE } from "@/lib/digitizing";
 
 export const metadata: Metadata = {
-  title: "Embroidery Digitizing — Artwork to DST, $30 Flat | Nice Stitch",
+  title: "Embroidery Digitizing — Artwork to DST, $30 Flat | BT Studios",
   description:
     "Send us your logo and we'll turn it into an embroidery stitch file. $30 flat per design, whatever the artwork, ready the next working day. DST, PES, EXP or JEF.",
 };

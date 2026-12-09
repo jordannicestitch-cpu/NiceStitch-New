@@ -3,9 +3,9 @@ import Link from "next/link";
 import { emailHref, phoneHref, siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Contact | Nice Stitch",
+  title: "Contact | BT Studios",
   description:
-    "Contact Nice Stitch — custom printing and embroidery in the LA Fashion District.",
+    "Contact BT Studios — custom printing and embroidery in the LA Fashion District.",
 };
 
 export default function ContactPage() {

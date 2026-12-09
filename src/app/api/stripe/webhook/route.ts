@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     : "";
 
   const html = `
-    <h2>Paid order — Nice Stitch</h2>
+    <h2>Paid order — BT Studios</h2>
     <p>This order has been <strong>paid</strong> through the website.</p>
     <table>${rows}</table>
     ${notes}
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
       from: fromEmail,
       to: notifyEmail,
       replyTo: session.customer_details?.email ?? undefined,
-      subject: `Paid order ${amount} — ${meta.productId ?? "Nice Stitch"}`,
+      subject: `Paid order ${amount} — ${meta.productId ?? "BT Studios"}`,
       html,
     });
     if (error) throw error;

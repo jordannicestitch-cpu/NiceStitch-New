@@ -5,9 +5,9 @@ import { SHEET_SIZES, SHEET_WIDTH_IN, priceFor } from "@/lib/gangsheet";
 import { DIGITIZING_PRICE } from "@/lib/digitizing";
 
 export const metadata: Metadata = {
-  title: "Pricing | Nice Stitch",
+  title: "Pricing | BT Studios",
   description:
-    "Pricing for DTG, DTF, screen printing, embroidery, banners and signs at Nice Stitch in the LA Fashion District.",
+    "Pricing for DTG, DTF, screen printing, embroidery, banners and signs at BT Studios in the LA Fashion District.",
 };
 
 // Transcribed 1:1 from the shop's price sheet (pricing.html). The tables are

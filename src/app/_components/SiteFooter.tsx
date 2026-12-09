@@ -21,10 +21,10 @@ export function SiteFooter() {
         <div className="site-footer__col">
           <Image
             className="site-footer__logo"
-            src="/assets/img/ns-logo-light.png"
-            alt="Nice Stitch — Embroidery & Direct to Garment"
+            src="/assets/img/bt-logo.png"
+            alt="BT Studios — custom printing and embroidery"
             width={300}
-            height={124}
+            height={177}
           />
           <p>
             DTF, DTG, screen printing, embroidery &amp; banners — LA Fashion

@@ -1,16 +1,18 @@
 :root {
-  /* BT Studios: orange mark on black, taken from the logo.
-     The logo orange is only 3.06:1 on white — fine for fills, buttons and
-     large type, but it fails as body-text colour. --color-brand-deep is the
-     darkened version for links and small text, at 4.70:1. */
+  /* BT Studios: orange mark on black, sampled from the logo artwork —
+     #FE5A01 is the exact fill, not an approximation of it.
+     It measures 3.15:1 on white: fine for fills, buttons and large type,
+     and unreadable as body text. --color-brand-deep is the darkened
+     version for links and small text, at 4.79:1. Dark ink on the orange
+     (buttons) is 6.18:1, which is the logo's own orange-on-black pairing. */
   --color-ink: #0d0d0d;
   --color-ink-soft: #1e2227;
-  --color-brand: #f26a1f;        /* the logo orange — fills and bands */
-  --color-brand-deep: #c44f0c;   /* darkened for text/links that need contrast */
-  --color-accent: #f26a1f;       /* primary action = the logo orange */
+  --color-brand: #fe5a01;        /* the logo orange — fills and bands */
+  --color-brand-deep: #c94700;   /* darkened for text/links that need contrast */
+  --color-accent: #fe5a01;       /* primary action = the logo orange */
   --color-deep: #121212;         /* near-black, the logo's own ground */
-  --color-accent-soft: #fdeee3;  /* pale orange tint for chips and fills */
-  --color-gold: #f26a1f;         /* legacy token, now the brand orange */
+  --color-accent-soft: #fff0e8;  /* pale orange tint for chips and fills */
+  --color-gold: #fe5a01;         /* legacy token, now the brand orange */
   --color-bg: #faf8f6;
   --color-surface: #ffffff;
   --color-text: #15181b;
@@ -94,7 +96,7 @@ ul { padding-left: 1.25em; }
   border-color: var(--color-accent);
   box-shadow: var(--shadow-md);
 }
-.btn--primary:hover { background: #f58242; border-color: #f58242; }
+.btn--primary:hover { background: #ff7326; border-color: #ff7326; }
 .btn--primary:hover { box-shadow: var(--shadow-lg); }
 .btn--ghost {
   background: transparent;
@@ -241,8 +243,8 @@ ul { padding-left: 1.25em; }
   color: #fff;
   padding: 8rem 0 7rem;
   background:
-    radial-gradient(ellipse 60% 80% at 85% 0%, rgba(242, 106, 31, 0.34), transparent 60%),
-    radial-gradient(ellipse 50% 60% at 10% 100%, rgba(196, 79, 12, 0.26), transparent 60%),
+    radial-gradient(ellipse 60% 80% at 85% 0%, rgba(254, 90, 1, 0.34), transparent 60%),
+    radial-gradient(ellipse 50% 60% at 10% 100%, rgba(201, 71, 0, 0.26), transparent 60%),
     linear-gradient(160deg, var(--color-deep) 0%, #2b2422 100%);
 }
 /* Halftone dot texture — a screen-printing motif, and it keeps the hero from
@@ -274,8 +276,8 @@ ul { padding-left: 1.25em; }
   font-size: .78rem;
   font-weight: 700;
   color: var(--color-brand);
-  background: rgba(242, 106, 31, 0.16);
-  border: 1px solid rgba(242, 106, 31, 0.45);
+  background: rgba(254, 90, 1, 0.16);
+  border: 1px solid rgba(254, 90, 1, 0.45);
   padding: .4em .9em;
   border-radius: 999px;
   margin-bottom: 1.25rem;
@@ -325,7 +327,7 @@ ul { padding-left: 1.25em; }
 .service-card__link:hover { text-decoration: none; }
 
 /* ---------- Why us ---------- */
-.why-us { padding: 5rem 0; background: linear-gradient(180deg, #fdf3ec 0%, #faf8f6 100%); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.why-us { padding: 5rem 0; background: linear-gradient(180deg, #fff4ec 0%, #faf8f6 100%); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .why-us-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -509,7 +511,7 @@ ul { padding-left: 1.25em; }
   border-radius: 999px;
   margin-bottom: .5rem;
 }
-.service-card__price:hover { text-decoration: none; background: #fbdcc6; }
+.service-card__price:hover { text-decoration: none; background: #ffdcc7; }
 .service-card__price--quote { color: var(--color-muted); background: #f0ece9; }
 
 .service-detail__price {

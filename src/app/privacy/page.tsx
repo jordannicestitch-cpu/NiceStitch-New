@@ -4,9 +4,9 @@ import { siteConfig, emailHref, phoneHref } from "@/lib/site-config";
 import { POLICY_LAST_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Nice Stitch",
+  title: "Privacy Policy | BT Studios",
   description:
-    "What information Nice Stitch collects through this website, why, and who it is shared with.",
+    "What information BT Studios collects through this website, why, and who it is shared with.",
 };
 
 export default function PrivacyPage() {

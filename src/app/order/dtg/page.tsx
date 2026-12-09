@@ -4,7 +4,7 @@ import { DtgOrderForm } from "./_components/DtgOrderForm";
 import { stripeConfigured, stripeIsLiveMode } from "@/lib/stripe";
 
 export const metadata: Metadata = {
-  title: "Custom DTG Printed Shirts — No Minimum | Nice Stitch",
+  title: "Custom DTG Printed Shirts — No Minimum | BT Studios",
   description:
     "Direct-to-garment printing in the LA Fashion District. No minimum — print 1 or 100. $25 per print next day, $15 each at 25+. Bring your own garments.",
 };

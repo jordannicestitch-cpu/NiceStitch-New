@@ -2,7 +2,7 @@
 // footer, contact page). Phone, email and social links are hidden everywhere
 // they are left blank.
 export const siteConfig = {
-  name: "Nice Stitch",
+  name: "BT Studios",
   url: "https://btstudiosla.com",
   phone: "(951) 775-6492",
   // Public contact email shown to visitors (separate from the

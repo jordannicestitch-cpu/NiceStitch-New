@@ -3,9 +3,9 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "About | Nice Stitch",
+  title: "About | BT Studios",
   description:
-    "Nice Stitch is a print and embroidery shop in the LA Fashion District — DTF, DTG, screen printing, embroidery, banners and signs, all produced in-house.",
+    "BT Studios is a print and embroidery shop in the LA Fashion District — DTF, DTG, screen printing, embroidery, banners and signs, all produced in-house.",
 };
 
 // Everything here is drawn from things that are verifiably true: the address,

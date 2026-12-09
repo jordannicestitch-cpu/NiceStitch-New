@@ -16,9 +16,9 @@ export function SiteHeader({ showOrderLink = false }: { showOrderLink?: boolean 
         <Link href="/" className="site-header__logo" onClick={close}>
           <Image
             className="site-header__logo-img"
-            src="/assets/img/ns-wordmark.png"
+            src="/assets/img/bt-logo.png"
             alt={siteConfig.name}
-            width={250}
+            width={156}
             height={92}
             loading="eager"
           />

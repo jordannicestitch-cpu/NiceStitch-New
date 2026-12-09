@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 export const metadata: Metadata = {
   title:
-    "Nice Stitch | DTF, DTG, Screen Printing, Embroidery & Banners — LA Fashion District",
+    "BT Studios | DTF, DTG, Screen Printing, Embroidery & Banners — LA Fashion District",
   description:
     "Custom DTF transfers, DTG printing, screen printing, embroidery, and banners in the LA Fashion District, Downtown Los Angeles. Request a quote and upload your artwork.",
 };
@@ -244,7 +244,7 @@ export default function HomePage() {
 
       <section className="why-us">
         <div className="wrap">
-          <h2 className="section-heading">Why Nice Stitch</h2>
+          <h2 className="section-heading">Why BT Studios</h2>
           <p className="section-sub">
             What you get working with a shop that does its own production.
           </p>

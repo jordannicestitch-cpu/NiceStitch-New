@@ -4,9 +4,9 @@ import { siteConfig, emailHref, phoneHref } from "@/lib/site-config";
 import { CANCELLATION_WINDOW, POLICY_LAST_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Refund & Cancellation Policy | Nice Stitch",
+  title: "Refund & Cancellation Policy | BT Studios",
   description:
-    "How refunds, cancellations and reprints work on custom printing and embroidery orders at Nice Stitch.",
+    "How refunds, cancellations and reprints work on custom printing and embroidery orders at BT Studios.",
 };
 
 export default function RefundsPage() {
