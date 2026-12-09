@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { formatMoney, priceSelection, type Selection } from "@/lib/catalog";
-import { getStripe, stripeConfigured } from "@/lib/stripe";
+import { getStripe, stripeConfigured, stripeKeyState } from "@/lib/stripe";
 import { siteConfig } from "@/lib/site-config";
 import {
   GARMENT_SIZES,
@@ -45,7 +45,12 @@ function badRequest(error: string) {
 
 export async function POST(request: Request) {
   if (!stripeConfigured()) {
-    console.error("Checkout attempted but STRIPE_SECRET_KEY is not set.");
+    // Name the actual state: "not set" sent us looking for a missing variable
+    // when the variable was present and holding a webhook signing secret.
+    console.error(
+      `Checkout attempted but the Stripe key is ${stripeKeyState()}. ` +
+        "STRIPE_SECRET_KEY must start with sk_live_ or sk_test_.",
+    );
     return NextResponse.json(
       { error: "Online payment isn't switched on yet. Please request a quote instead." },
       { status: 503 },
